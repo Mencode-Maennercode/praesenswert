@@ -81,7 +81,7 @@
 
   // Erscheinen beim Scrollen.
   if (!ruhig) {
-    const teile = document.querySelectorAll('.abschnitt__kopf, .grundstock, .module, .befund__bild, .monitor--anpassen, .suchbild, .saeule, .stufe, .demo__karte, details, .kalender__punkte > div')
+    const teile = document.querySelectorAll('.abschnitt__kopf, .grundstock, .module, .befund__bild, .monitor--anpassen, .suchbild, .saeule, .demo__karte, details, .kalender__punkte > div')
     teile.forEach((t) => t.classList.add('erscheint'))
     const sicht = new IntersectionObserver((e) => e.forEach((x) => {
       if (x.isIntersecting) { x.target.classList.add('erscheint--da'); sicht.unobserve(x.target) }
