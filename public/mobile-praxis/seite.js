@@ -75,47 +75,17 @@
   abspielen(tisch, 9000)
   abspielen(document.getElementById('signieren'), 9000)
 
-  // Layouts: drei Reiter, ein Bild.
-  const reiter = [...document.querySelectorAll('.reiter [role=tab]')]
-  const awBild = document.querySelector('#aw-bild img')
-  const awText = document.getElementById('aw-text')
-  reiter.forEach((r, i) => {
-    r.addEventListener('click', () => {
-      reiter.forEach((x) => x.setAttribute('aria-selected', String(x === r)))
-      awBild.src = `img/${r.dataset.bild}.jpg`
-      awBild.alt = `Das Layout ${r.textContent}`
-      awText.textContent = r.dataset.text
-    })
-    r.addEventListener('keydown', (e) => {
-      const ziel = e.key === 'ArrowRight' ? reiter[(i + 1) % reiter.length] : e.key === 'ArrowLeft' ? reiter[(i + reiter.length - 1) % reiter.length] : null
-      if (ziel) { ziel.focus(); ziel.click() }
-    })
-  })
-
   // Band: Inhalt verdoppeln, damit die Laufschrift nahtlos ist.
   const band = document.querySelector('.band ul')
   if (band) band.innerHTML += band.innerHTML.replace(/<li>/g, '<li aria-hidden="true">')
 
   // Erscheinen beim Scrollen.
   if (!ruhig) {
-    const teile = document.querySelectorAll('.abschnitt__kopf, .grundstock, .module, .befund__bild, .anpassen figure, .saeule, .stufe, .demo__karte, details, .kalender__punkte > div')
+    const teile = document.querySelectorAll('.abschnitt__kopf, .grundstock, .module, .befund__bild, .monitor--anpassen, .suchbild, .saeule, .stufe, .demo__karte, details, .kalender__punkte > div')
     teile.forEach((t) => t.classList.add('erscheint'))
     const sicht = new IntersectionObserver((e) => e.forEach((x) => {
       if (x.isIntersecting) { x.target.classList.add('erscheint--da'); sicht.unobserve(x.target) }
     }), { rootMargin: '0px 0px -8% 0px' })
     teile.forEach((t) => sicht.observe(t))
   }
-
-  // Demo: Adresse, Fassung und Größe stehen in demo.json – ein neuer Bau ändert nur diese Datei.
-  const link = document.getElementById('demo-link')
-  const meta = document.getElementById('demo-meta')
-  fetch('demo.json', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json() }).then((d) => {
-    if (!d || !d.url) throw new Error('ohne Adresse')
-    link.href = d.url
-    link.setAttribute('download', '')
-    meta.textContent = `Fassung ${d.fassung} · ${d.groesse}`
-  }).catch(() => {
-    link.setAttribute('aria-disabled', 'true')
-    meta.textContent = 'Die Demo wird gerade neu bereitgestellt – bitte später noch einmal.'
-  })
 })()

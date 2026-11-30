@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mobile Praxis – Praxissoftware für Physiotherapie, in der Praxis und unterwegs</title>
-<meta name="description" content="Termine, Akte, Befund, Dokumentation, Rechnungen und Kassenabrechnung für Physiotherapie – in der Praxis am Schreibtisch und unterwegs am Tablet. Schlank starten, mit Modulen erweitern. Daten bleiben in Ihrer Praxis. Demo kostenlos laden.">
+<meta name="description" content="Termine, Akte, Befund, Dokumentation, Rechnungen und Kassenabrechnung für Physiotherapie – in der Praxis am Schreibtisch und unterwegs am Tablet. Schlank starten, mit Modulen erweitern. Daten bleiben in Ihrer Praxis. Demo bald verfügbar.">
 <meta name="theme-color" content="#21403f">
 <meta property="og:title" content="Mobile Praxis – Praxissoftware für Physiotherapie">
-<meta property="og:description" content="Einfach anfangen, mit Modulen wachsen. In der Praxis und unterwegs. Demo kostenlos laden.">
+<meta property="og:description" content="Einfach anfangen, mit Modulen wachsen. In der Praxis und unterwegs. Demo bald verfügbar.">
 <meta property="og:image" content="https://praesenzwert.de/mobile-praxis/img/web-heute.jpg">
 <link rel="canonical" href="https://praesenzwert.de/mobile-praxis/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M12 50A26 26 0 0 1 52 18' fill='none' stroke='%232f5d5b' stroke-width='7' stroke-linecap='round'/%3E%3Cpath d='M22 46A15 15 0 0 1 44 27' fill='none' stroke='%23b8a27c' stroke-width='5' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/newsreader.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="stil.css?v=20261118b">
+<link rel="stylesheet" href="stil.css?v=20261130">
 </head>
 <body>
 <a class="springen" href="#inhalt">Zum Inhalt</a>
@@ -24,6 +24,7 @@
       <span>Mobile Praxis</span>
     </a>
     <nav class="navi" aria-label="Hauptnavigation">
+      <a href="#suche">Suche</a>
       <a href="#einfach">Module</a>
       <a href="#tag">Ein Tag</a>
       <a href="#kalender">Kalender</a>
@@ -31,7 +32,7 @@
       <a href="#sicherheit">Sicherheit</a>
       <a href="#preise">Preise</a>
     </nav>
-    <a class="knopf knopf--klein" href="#demo">Demo laden</a>
+    <a class="knopf knopf--klein" href="#demo">Demo bald verfügbar</a>
   </div>
 </header>
 
@@ -43,8 +44,8 @@
     <h1>Ihre Praxis. <em>In den Räumen und unterwegs.</em></h1>
     <p class="held__unter">Termine, Akte, Befund, Dokumentation, Rechnungen und Kassenabrechnung in einem Programm. Es ist nach dem Installieren startklar und wächst über Module mit. Ihre Akten bleiben dabei in Ihrer Praxis, nicht in einer Cloud.</p>
     <div class="held__knoepfe">
-      <a class="knopf" href="#demo">Demo kostenlos laden</a>
-      <a class="knopf knopf--hell" href="#preise">30 Tage Vollversion testen</a>
+      <a class="knopf" href="#preise">30 Tage Vollversion testen</a>
+      <span class="knopf knopf--hell" aria-disabled="true">Demo – bald verfügbar</span>
     </div>
     <ul class="held__fakten" aria-label="Auf einen Blick">
       <li><strong>Sofort startklar</strong>wenig einstellen, gleich loslegen</li>
@@ -65,6 +66,8 @@
 
 <section class="band" aria-label="Was dahintersteckt">
   <ul>
+    <li>Globale Suche</li>
+    <li>Anordnen per Drag-and-drop</li>
     <li>Befund und Dokumentation</li>
     <li>Unterschrift direkt am Surface</li>
     <li>Kalender auf dem zweiten Bildschirm</li>
@@ -73,6 +76,32 @@
     <li>Örtliche KI ohne Cloud</li>
     <li>Windows · macOS · Linux</li>
   </ul>
+</section>
+
+<section class="suche" id="suche">
+  <div class="abschnitt__kopf">
+    <p class="kicker">Globale Suche</p>
+    <h2>Ein Suchfeld. <em>Die ganze Praxis.</em></h2>
+    <p class="abschnitt__unter">Oben im Programm steht immer die Suche. Name, Telefonnummer oder E-Mail eintippen, und Patientinnen, Termine, Rechnungen, Dokumente und Einstellungen stehen sofort darunter. Ein Tipp führt direkt dorthin.</p>
+  </div>
+  <div class="suchbild" role="img" aria-label="Die Suche nach Hoffmann zeigt Patientin, Termin, Rechnung und Dokument">
+    <div class="suchbild__feld"><span class="suchbild__lupe"></span>Hoffm<i class="suchbild__strich"></i></div>
+    <div class="suchbild__liste">
+      <p class="suchbild__gruppe">Patienten</p>
+      <div class="suchbild__zeile suchbild__zeile--patient"><b>IH</b><div><strong>Ingrid Hoffmann</strong><span>Seelingen</span></div></div>
+      <p class="suchbild__gruppe">Termine</p>
+      <div class="suchbild__zeile"><div><strong>Ingrid Hoffmann</strong><span>Heute, 08:30 · KG: Einzelbehandlung</span></div></div>
+      <p class="suchbild__gruppe">Rechnungen</p>
+      <div class="suchbild__zeile"><div><strong>2026-0042 · Ingrid Hoffmann</strong><span>183,60 €</span></div></div>
+      <p class="suchbild__gruppe">Dokumente</p>
+      <div class="suchbild__zeile"><div><strong>Behandlungsvertrag</strong><span>Ingrid Hoffmann</span></div></div>
+    </div>
+  </div>
+  <div class="kalender__punkte">
+    <div><h3>Verzeiht Tippfehler</h3><p>Auch wer „Pasword“ schreibt, findet den Zugang. „Backup“ führt zur Sicherung.</p></div>
+    <div><h3>Auch Einstellungen</h3><p>Sie müssen nicht wissen, wo etwas im Menü steht. Suchen und hinspringen.</p></div>
+    <div><h3>Zuletzt gesucht</h3><p>Die letzten Patientinnen stehen schon da, bevor Sie etwas tippen.</p></div>
+  </div>
 </section>
 
 <section class="einfach" id="einfach">
@@ -248,34 +277,18 @@
 
 <section class="anpassen" id="anpassen">
   <div class="abschnitt__kopf">
-    <p class="kicker">Ihr Programm</p>
-    <h2>Jede Person richtet es sich ein, <em>wie sie arbeitet.</em></h2>
-    <p class="abschnitt__unter">Tippen Sie auf den Stift. Navigation und Startseite lassen sich dann verschieben, ausblenden und in der Breite ändern. Das gilt für jede Person einzeln, die Dokumente sehen danach unverändert aus.</p>
+    <p class="kicker">Modul Darstellung &amp; Design</p>
+    <h2>Per Drag-and-drop <em>so angeordnet, wie Sie arbeiten.</em></h2>
+    <p class="abschnitt__unter">Tippen Sie auf den Stift, und alles wird beweglich: Navigation und Startseite ziehen Sie mit dem Finger oder der Maus dorthin, wo Sie es haben wollen.</p>
   </div>
-  <div class="anpassen__raster">
-    <figure class="anpassen__haupt">
-      <div class="monitor monitor--flach"><div class="monitor__schirm"><img src="img/web-anpassen.jpg" alt="Navigation und Startseite im Bearbeiten-Modus" width="2560" height="1600" loading="lazy"></div></div>
-      <figcaption><strong>Navigation und Heute-Seite.</strong> Einträge ziehen, Kacheln dazu nehmen, Unwichtiges ausblenden.</figcaption>
-    </figure>
-    <figure class="anpassen__neben">
-      <div class="monitor monitor--flach"><div class="monitor__schirm"><img src="img/web-statistik.jpg" alt="Statistik der Praxis" width="2560" height="1600" loading="lazy"></div></div>
-      <figcaption><strong>Statistik.</strong> Umsatz, Auslastung, Eingänge und Ausfälle, je Monat und je Person.</figcaption>
-    </figure>
-  </div>
-  <div class="layouts">
-    <div class="layouts__kopf">
-      <h3>Drei Layouts, zehn Designs</h3>
-      <div class="reiter" role="tablist" aria-label="Layout wählen">
-        <button role="tab" aria-selected="true" aria-controls="aw-bild" data-bild="darstellung-01" data-text="Große Flächen für Stift und Finger, Hoch- und Querformat.">Klassisch</button>
-        <button role="tab" aria-selected="false" aria-controls="aw-bild" data-bild="darstellung-03" data-text="Kompakt für Maus und Tastatur, mit Tastenkürzeln und Schnellsuche.">Modern</button>
-        <button role="tab" aria-selected="false" aria-controls="aw-bild" data-bild="darstellung-04" data-text="Kennzahlen oben, der Tag rechts: für die Anmeldung am großen Monitor.">Cockpit</button>
-      </div>
-      <p class="reiter__text" id="aw-text">Große Flächen für Stift und Finger, Hoch- und Querformat.</p>
-    </div>
-    <figure class="monitor monitor--breit" id="aw-bild" role="tabpanel">
-      <div class="monitor__schirm"><img src="img/darstellung-01.jpg" alt="Das Layout Klassisch" width="1280" height="800" loading="lazy"></div>
-      <span class="monitor__fuss"></span>
-    </figure>
+  <figure class="monitor monitor--anpassen">
+    <div class="monitor__schirm"><img src="img/web-anpassen.jpg" alt="Startseite und Navigation im Bearbeiten-Modus mit Griffen zum Ziehen und Papierkorb" width="2560" height="1600" loading="lazy"></div>
+    <span class="monitor__fuss"></span>
+  </figure>
+  <div class="kalender__punkte">
+    <div><h3>Ziehen und ablegen</h3><p>Kacheln und Menüpunkte am Griff nehmen und neu anordnen.</p></div>
+    <div><h3>Größe und Auswahl</h3><p>Kacheln schmal oder breit stellen, neue dazunehmen, Unwichtiges in den Papierkorb ziehen.</p></div>
+    <div><h3>Für jede Person einzeln</h3><p>Jede richtet sich ihre eigene Ansicht ein. Die Dokumente sehen danach unverändert aus.</p></div>
   </div>
 </section>
 
@@ -328,9 +341,9 @@
     <div class="stufe">
       <span class="stufe__nr">1</span>
       <h3>Demo</h3>
-      <p class="stufe__preis">kostenlos</p>
+      <p class="stufe__preis">bald verfügbar</p>
       <p>Das ganze Programm mit einer erfundenen Musterpraxis. Jedes Dokument trägt den Stempel „Demo“. Die Demo ist zum Ansehen gedacht, nicht zum Arbeiten.</p>
-      <a class="knopf knopf--hell" href="#demo">Demo laden</a>
+      <span class="knopf knopf--hell" aria-disabled="true">Bald verfügbar</span>
     </div>
     <div class="stufe stufe--hervor">
       <span class="stufe__nr">2</span>
@@ -353,17 +366,12 @@
   <div class="demo__karte">
     <div class="demo__text">
       <p class="kicker">Demo</p>
-      <h2>In fünf Minuten <em>auf Ihrem Rechner.</em></h2>
-      <p>Installieren, öffnen, mit einem Tipp anmelden. Die Musterpraxis ist schon eingerichtet, mit Patientinnen, Terminen, Rechnungen und einem ganzen Team. Mit „Neue Musterpraxis“ fangen Sie jederzeit von vorn an.</p>
-      <ul class="liste liste--klein">
-        <li>Windows 10 oder 11, 64 Bit, rund 4 GB frei</li>
-        <li>Nur erfundene Daten: Bitte tragen Sie keine echten Patientinnen ein</li>
-        <li>Windows fragt beim ersten Start nach. Klicken Sie auf „Weitere Informationen“ und dann auf „Trotzdem ausführen“.</li>
-      </ul>
+      <h2>Bald in fünf Minuten <em>auf Ihrem Rechner.</em></h2>
+      <p>Die Demo ist in Vorbereitung. Dann heißt es: installieren, öffnen, mit einem Tipp anmelden. Die Musterpraxis ist schon eingerichtet, mit Patientinnen, Terminen, Rechnungen und einem ganzen Team.</p>
     </div>
     <div class="demo__laden">
-      <a class="knopf knopf--gross" id="demo-link" href="#" data-href="">Demo für Windows laden</a>
-      <p class="demo__meta" id="demo-meta">Fassung wird geladen …</p>
+      <span class="knopf knopf--gross" aria-disabled="true">Demo – bald verfügbar</span>
+      <p class="demo__meta">Zuerst für Windows 10 und 11</p>
     </div>
   </div>
 </section>
@@ -381,7 +389,7 @@
     <details><summary>Wo liegen meine Daten?</summary><p>Auf Ihrem Rechner, verschlüsselt. Arbeiten mehrere Geräte zusammen, ist ein Rechner Ihrer Praxis der Server und nicht das Rechenzentrum eines Dritten.</p></details>
     <details><summary>Kann ich mit gesetzlichen Kassen abrechnen?</summary><p>Ja. Das Programm führt die Behandlungsnachweise, rechnet Vertragspreis und Zuzahlung und legt das Abrechnungspaket für Ihr Abrechnungszentrum ab. Zulassung und Institutionskennzeichen brauchen Sie dafür wie bisher.</p></details>
     <details><summary>Und die Telematikinfrastruktur?</summary><p>Die Anbindung ist in Vorbereitung. Gesundheitskarte, KIM und elektronische Patientenakte sind gebaut und werden vor der Freigabe gegen echte Anlagen geprüft. Pflicht ist der Anschluss ab dem 1. Oktober 2027.</p></details>
-    <details><summary>Läuft es auf Mac oder Linux?</summary><p>Die Vollversion gibt es für Windows, macOS und Linux. Die Demo steht vorerst nur für Windows bereit.</p></details>
+    <details><summary>Läuft es auf Mac oder Linux?</summary><p>Die Vollversion gibt es für Windows, macOS und Linux. Eine Demo folgt in Kürze, zuerst für Windows.</p></details>
     <details><summary>Was passiert, wenn ich nicht verlängere?</summary><p>Es geht nichts verloren. Sie können weiter lesen, sichern, exportieren und Auskunft geben, nur Neues anlegen geht erst wieder mit einer Lizenz. Akten unterliegen Aufbewahrungsfristen, deshalb sperren wir niemanden aus.</p></details>
     <details><summary>Ist die KI ein Medizinprodukt?</summary><p>Nein, und das ist Absicht. Sie formuliert um, findet wieder und fasst zusammen. Sie stellt keine Diagnose und bewertet nichts. Was in die Akte kommt, bestätigen Sie.</p></details>
   </div>
@@ -404,9 +412,9 @@
       <a href="/datenschutz/">Datenschutz</a>
     </nav>
   </div>
-  <p class="fuss__klein">Alle gezeigten Personen, Namen und Daten sind erfunden. Die Bildschirmbilder sind Aufnahmen aus dem Programm, Unterschrift und Fensterwechsel sind nachgestellt. © <span id="jahr">2026</span> PräsenzWert</p>
+  <p class="fuss__klein">Alle gezeigten Personen, Namen und Daten sind erfunden. Die Bildschirmbilder sind Aufnahmen aus dem Programm, Suche, Unterschrift und Fensterwechsel sind nachgestellt. © <span id="jahr">2026</span> PräsenzWert</p>
 </footer>
 
-<script src="seite.js?v=20261118b" defer></script>
+<script src="seite.js?v=20261130" defer></script>
 </body>
 </html>

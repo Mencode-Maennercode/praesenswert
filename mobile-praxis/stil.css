@@ -95,7 +95,7 @@ section { position: relative; }
 .abschnitt__kopf { max-width: 860px; margin-bottom: clamp(40px, 6vw, 72px); }
 .abschnitt__kopf h2 { font-size: clamp(36px, 4.6vw, 64px); line-height: 1.04; }
 .abschnitt__unter { margin-top: 22px; font-size: 19px; color: var(--leise); max-width: 40em; }
-.einfach, .tag, .befund, .kalender, .anpassen, .preise, .fragen { max-width: var(--breite); margin: 0 auto; padding: var(--rhythmus) var(--rand) 0; }
+.suche, .einfach, .tag, .befund, .kalender, .anpassen, .preise, .fragen { max-width: var(--breite); margin: 0 auto; padding: var(--rhythmus) var(--rand) 0; }
 
 /* Ein Tag */
 .tag__raster { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(32px, 6vw, 90px); }
@@ -224,8 +224,8 @@ details p { padding: 0 48px 28px 0; color: var(--leise); max-width: 46em; }
 /* Befund & Doku */
 .befund__paar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(20px, 3vw, 40px); }
 .befund__bild { margin: 0; }
-.befund__bild figcaption, .anpassen figcaption { margin-top: 18px; color: var(--leise); font-size: 16px; max-width: 34em; }
-.befund__bild strong, .anpassen figcaption strong { color: var(--tinte); font-weight: 600; }
+.befund__bild figcaption { margin-top: 18px; color: var(--leise); font-size: 16px; max-width: 34em; }
+.befund__bild strong { color: var(--tinte); font-weight: 600; }
 
 /* Unterschrift */
 .unterschrift { margin-top: var(--rhythmus); background: var(--petrol-tief); color: #e9eeeb; overflow: hidden; }
@@ -294,16 +294,23 @@ details p { padding: 0 48px 28px 0; color: var(--leise); max-width: 46em; }
 .kalender__punkte p { margin-top: 10px; color: var(--leise); font-size: 16px; }
 
 /* Anpassen */
-.anpassen__raster { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(20px, 3vw, 40px); align-items: start; }
-.anpassen figure { margin: 0; }
-.anpassen .anpassen__neben { margin-top: clamp(40px, 8vw, 120px); }
-.layouts { margin-top: clamp(64px, 8vw, 112px); }
-.layouts__kopf h3 { font-size: clamp(28px, 3vw, 40px); margin-bottom: 22px; }
-.reiter { display: inline-flex; padding: 5px; background: var(--papier-2); border-radius: 999px; gap: 4px; }
-.reiter button { border: 0; background: transparent; padding: 0 24px; min-height: 46px; border-radius: 999px; font: 600 15px/1 var(--sans); color: var(--leise); cursor: pointer; transition: background .22s, color .22s; }
-.reiter button[aria-selected="true"] { background: var(--karte); color: var(--tinte); box-shadow: 0 6px 18px -10px rgba(19,38,37,.35); }
-.reiter__text { margin: 18px 0 0; color: var(--leise); min-height: 1.6em; }
-.layouts .monitor--breit { margin-top: 32px; }
+.monitor--anpassen { max-width: 1040px; margin: 0 auto; }
+
+/* Globale Suche (nachgestellt) */
+.suchbild { max-width: 660px; margin: 0 auto; }
+.suchbild__feld { display: flex; align-items: center; gap: 14px; min-height: 64px; padding: 0 24px; background: var(--karte); border: 2px solid var(--petrol); border-radius: 18px; font-size: 20px; }
+.suchbild__lupe { flex: none; width: 15px; height: 15px; border: 2px solid var(--leise); border-radius: 50%; position: relative; }
+.suchbild__lupe::after { content: ""; position: absolute; width: 8px; height: 2px; background: var(--leise); right: -6px; bottom: -3px; transform: rotate(45deg); }
+.suchbild__strich { width: 2px; height: 24px; margin-left: -12px; background: var(--petrol); animation: blinken 1.1s steps(1) infinite; }
+@keyframes blinken { 50% { opacity: 0; } }
+.suchbild__liste { margin-top: 10px; padding: 14px; background: var(--karte); border-radius: 22px; box-shadow: 0 50px 90px -46px rgba(19, 38, 37, .55), 0 0 0 1px var(--linie); }
+.suchbild__gruppe { font: 700 11px/1 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--leise); padding: 12px 12px 6px; }
+.suchbild__gruppe:not(:first-child) { border-top: 1px solid var(--linie); margin-top: 8px; }
+.suchbild__zeile { display: flex; align-items: center; gap: 14px; padding: 8px 12px; border-radius: 12px; line-height: 1.35; }
+.suchbild__zeile--patient { background: #eef3f1; }
+.suchbild__zeile b { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--petrol); color: var(--sand-hell); font-size: 13px; }
+.suchbild__zeile strong { display: block; font-weight: 600; font-size: 15.5px; }
+.suchbild__zeile span { display: block; font-size: 13.5px; color: var(--leise); }
 
 /* Unterwegs */
 .unterwegs { margin-top: var(--rhythmus); background: var(--papier-2); overflow: hidden; }
@@ -324,10 +331,9 @@ details p { padding: 0 48px 28px 0; color: var(--leise); max-width: 46em; }
 
 @media (max-width: 1000px) {
   .held__bild { max-width: 720px; width: 100%; margin: 0 auto; }
-  .einfach__raster, .befund__paar, .unterschrift__innen, .anpassen__raster, .unterwegs__innen { grid-template-columns: 1fr; }
+  .einfach__raster, .befund__paar, .unterschrift__innen, .unterwegs__innen { grid-template-columns: 1fr; }
   .tag__buehne { position: static; order: -1; }
   .tag__raster { display: flex; flex-direction: column; }
-  .anpassen .anpassen__neben { margin-top: 0; }
   .kalender__punkte { grid-template-columns: 1fr; }
   .unterwegs__bild { grid-row: auto; grid-column: auto; }
 }
@@ -339,8 +345,6 @@ details p { padding: 0 48px 28px 0; color: var(--leise); max-width: 46em; }
   .telefon { width: 28%; right: 0; }
   .unterwegs__bild .ipad, .surface--gross { transform: none; }
   .monitor__fuss { height: 28px; }
-  .reiter { display: flex; }
-  .reiter button { flex: 1; padding: 0 10px; }
   .fenster__leiste { display: none; }
   .blatt__kopf { font-size: 9px; }
   .stift { display: none; }
@@ -377,8 +381,6 @@ details p { padding: 0 48px 28px 0; color: var(--leise); max-width: 46em; }
   .held__knoepfe .knopf { width: 100%; }
   .saeulen { grid-template-columns: 1fr; }
   .saeule + .saeule { padding-left: 0; border-left: 0; }
-  .reiter { display: flex; }
-  .reiter button { flex: 1; padding: 0 10px; }
   summary { font-size: 20px; }
   .marke span { font-size: 19px; }
 }
@@ -386,4 +388,11 @@ details p { padding: 0 48px 28px 0; color: var(--leise); max-width: 46em; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .erscheint { opacity: 1; transform: none; }
+}
+
+/* Kopf auf dem Handy: Name und Knopf je in einer Zeile */
+.marke, .kopf .knopf { white-space: nowrap; }
+@media (max-width: 640px) {
+  .kopf__innen { gap: 10px; }
+  .kopf .knopf--klein { padding: 0 12px; font-size: 13.5px; }
 }
