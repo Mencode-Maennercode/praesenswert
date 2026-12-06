@@ -1,0 +1,14 @@
+{
+  "name": "Dienstplan · Hebammen am Marienhospital Bonn",
+  "short_name": "Dienstplan",
+  "lang": "de",
+  "start_url": "kalender",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#044e69",
+  "theme_color": "#044e69",
+  "icons": [
+    { "src": "brand/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "brand/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

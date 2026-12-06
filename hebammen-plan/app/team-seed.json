@@ -1,0 +1,164 @@
+[
+    {
+        "name": "Rebekka Sanne",
+        "firstName": "Rebekka",
+        "lastName": "Sanne",
+        "photo": "rebekka-sanne.webp"
+    },
+    {
+        "name": "Franziska Wald",
+        "firstName": "Franziska",
+        "lastName": "Wald",
+        "photo": "franziska-wald.webp"
+    },
+    {
+        "name": "Amira El Khawaga",
+        "firstName": "Amira",
+        "lastName": "El Khawaga",
+        "photo": "amira-el-khawaga.webp"
+    },
+    {
+        "name": "Ana Raes",
+        "firstName": "Ana",
+        "lastName": "Raes",
+        "photo": "ana-raes.webp"
+    },
+    {
+        "name": "Anna Lichtenthal",
+        "firstName": "Anna",
+        "lastName": "Lichtenthal",
+        "photo": "anna-lichtenthal.webp"
+    },
+    {
+        "name": "Annika Marc",
+        "firstName": "Annika",
+        "lastName": "Marc",
+        "photo": "annika-marc.webp"
+    },
+    {
+        "name": "Chaymae Al Arroudi",
+        "firstName": "Chaymae",
+        "lastName": "Al Arroudi",
+        "photo": "chaymae-al-arroudi.webp"
+    },
+    {
+        "name": "Christiane Micha",
+        "firstName": "Christiane",
+        "lastName": "Micha",
+        "photo": "christiane-micha.webp"
+    },
+    {
+        "name": "Felicitas Stomps",
+        "firstName": "Felicitas",
+        "lastName": "Stomps",
+        "photo": "felicitas-stomps.webp"
+    },
+    {
+        "name": "Heike Zerwas",
+        "firstName": "Heike",
+        "lastName": "Zerwas",
+        "photo": "heike-zerwas.webp"
+    },
+    {
+        "name": "Jill Hehnke",
+        "firstName": "Jill",
+        "lastName": "Hehnke",
+        "photo": "jill-hehnke.webp"
+    },
+    {
+        "name": "Jolanta Reis",
+        "firstName": "Jolanta",
+        "lastName": "Reis",
+        "photo": "jolanta-reis.webp"
+    },
+    {
+        "name": "Julia Sambale",
+        "firstName": "Julia",
+        "lastName": "Sambale",
+        "photo": "julia-sambale.webp"
+    },
+    {
+        "name": "Katharina Thielmann",
+        "firstName": "Katharina",
+        "lastName": "Thielmann",
+        "photo": "katharina-thielmann.webp"
+    },
+    {
+        "name": "Laura Werner",
+        "firstName": "Laura",
+        "lastName": "Werner",
+        "photo": "laura-werner.webp"
+    },
+    {
+        "name": "Lea Bijaleh",
+        "firstName": "Lea",
+        "lastName": "Bijaleh",
+        "photo": "lea-bijaleh.webp"
+    },
+    {
+        "name": "Leonie Fenske",
+        "firstName": "Leonie",
+        "lastName": "Fenske",
+        "photo": "leonie-fenske.webp"
+    },
+    {
+        "name": "Leonie von Johnston",
+        "firstName": "Leonie",
+        "lastName": "von Johnston",
+        "photo": "leonie-von-johnston.webp"
+    },
+    {
+        "name": "Manuela Becker",
+        "firstName": "Manuela",
+        "lastName": "Becker",
+        "photo": "manuela-becker.webp"
+    },
+    {
+        "name": "Rahel Karkos",
+        "firstName": "Rahel",
+        "lastName": "Karkos",
+        "photo": "rahel-karkos.webp"
+    },
+    {
+        "name": "Silke Brenner",
+        "firstName": "Silke",
+        "lastName": "Brenner",
+        "photo": "silke-brenner.webp"
+    },
+    {
+        "name": "Stefanie Schmellekamp",
+        "firstName": "Stefanie",
+        "lastName": "Schmellekamp",
+        "photo": "stefanie-schmellekamp.webp"
+    },
+    {
+        "name": "Susanne Bauch",
+        "firstName": "Susanne",
+        "lastName": "Bauch",
+        "photo": "susanne-bauch.webp"
+    },
+    {
+        "name": "Tina Lüpertz",
+        "firstName": "Tina",
+        "lastName": "Lüpertz",
+        "photo": "tina-lupertz.webp"
+    },
+    {
+        "name": "Tina Wilke",
+        "firstName": "Tina",
+        "lastName": "Wilke",
+        "photo": "tina-wilke.webp"
+    },
+    {
+        "name": "Valentina Walter",
+        "firstName": "Valentina",
+        "lastName": "Walter",
+        "photo": "valentina-walter.webp"
+    },
+    {
+        "name": "Vivien Leydecker",
+        "firstName": "Vivien",
+        "lastName": "Leydecker",
+        "photo": "vivien-leydecker.webp"
+    }
+]
