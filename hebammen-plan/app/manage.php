@@ -321,7 +321,7 @@ function act_limits_set(array $in): array
         $shift = null;
     }
     $max = v_int($in, 'max', 0, 31, false);
-    $old = db_q('SELECT * FROM limits WHERE COALESCE(staff_id, 0) = ? AND kind = ? AND target = ? AND COALESCE(shift_type_id, 0) = ?',
+    $old = db_q('SELECT * FROM limits WHERE COALESCE(staff_id, 0) = CAST(? AS INTEGER) AND kind = ? AND target = ? AND COALESCE(shift_type_id, 0) = CAST(? AS INTEGER)',
         [$id ?? 0, $kind, $target, $shift ?? 0])->fetch();
     $before = ['max' => $old ? (int)$old['max_count'] : null];
     if ($max === null) {
