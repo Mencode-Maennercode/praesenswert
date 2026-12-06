@@ -155,4 +155,16 @@ CREATE TABLE throttle (
   locked_until INTEGER NOT NULL DEFAULT 0
 );
 
-PRAGMA user_version = 2;
+-- Grenzen ("nur x Nachtdienste im Monat", "höchstens y am Stück"); staff_id NULL = gilt für alle
+CREATE TABLE limits (
+  id            INTEGER PRIMARY KEY,
+  staff_id      INTEGER REFERENCES staff(id) ON DELETE CASCADE,
+  kind          TEXT NOT NULL CHECK (kind IN ('row','month')),
+  target        TEXT NOT NULL CHECK (target IN ('night','any','weekend','shift')),
+  shift_type_id INTEGER REFERENCES shift_types(id) ON DELETE CASCADE,
+  max_count     INTEGER NOT NULL CHECK (max_count BETWEEN 0 AND 31),
+  created_at    INTEGER NOT NULL
+);
+CREATE UNIQUE INDEX limits_key ON limits(COALESCE(staff_id, 0), kind, target, COALESCE(shift_type_id, 0));
+
+PRAGMA user_version = 3;

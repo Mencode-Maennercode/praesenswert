@@ -59,13 +59,23 @@ function db(): PDO
 function dp_migrate(PDO $pdo): void
 {
     $v = (int)$pdo->query('PRAGMA user_version')->fetchColumn();
-    if ($v >= 2) return;
+    if ($v >= 3) return;
     $pdo->exec('BEGIN IMMEDIATE');
     try {
         $cols = array_column($pdo->query('PRAGMA table_info(staff)')->fetchAll(), 'name');
         if (!in_array('email', $cols, true)) $pdo->exec("ALTER TABLE staff ADD COLUMN email TEXT NOT NULL DEFAULT ''");
         if (!in_array('must_change', $cols, true)) $pdo->exec('ALTER TABLE staff ADD COLUMN must_change INTEGER NOT NULL DEFAULT 0');
-        $pdo->exec('PRAGMA user_version = 2');
+        // v3: Grenzen je Person bzw. für alle
+        $pdo->exec("CREATE TABLE IF NOT EXISTS limits (
+  id INTEGER PRIMARY KEY,
+  staff_id INTEGER REFERENCES staff(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL CHECK (kind IN ('row','month')),
+  target TEXT NOT NULL CHECK (target IN ('night','any','weekend','shift')),
+  shift_type_id INTEGER REFERENCES shift_types(id) ON DELETE CASCADE,
+  max_count INTEGER NOT NULL CHECK (max_count BETWEEN 0 AND 31),
+  created_at INTEGER NOT NULL)");
+        $pdo->exec('CREATE UNIQUE INDEX IF NOT EXISTS limits_key ON limits(COALESCE(staff_id, 0), kind, target, COALESCE(shift_type_id, 0))');
+        $pdo->exec('PRAGMA user_version = 3');
         $pdo->exec('COMMIT');
     } catch (Throwable $e) {
         $pdo->exec('ROLLBACK');

@@ -143,6 +143,8 @@ function act_plan_data(array $in): array
         'staff' => $staff,
         'shifts' => array_map('dp_shift_row', db_q('SELECT * FROM shift_types WHERE active = 1 ORDER BY sort, id')->fetchAll()),
         'prefs' => $prefs,
+        'limits' => array_map(fn($r) => [$r['staff_id'] === null ? null : (int)$r['staff_id'], $r['kind'], $r['target'], $r['shift_type_id'] === null ? null : (int)$r['shift_type_id'], (int)$r['max_count']],
+            db_q('SELECT * FROM limits')->fetchAll()),
         'absences' => $absences,
         'wishes' => $wishes,
         'holidays' => $holidays,

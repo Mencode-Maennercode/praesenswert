@@ -33,6 +33,8 @@ function dp_actions(): array
         'settings.twofaOff'     => ['act_twofa_off', 'lead', true],
         'prefs.get'         => ['act_prefs_get', 'team', true],
         'prefs.set'         => ['act_prefs_set', 'team', true],
+        'limits.list'       => ['act_limits_list', 'team', true],
+        'limits.set'        => ['act_limits_set', 'team', true],
         'wishes.list'       => ['act_wishes_list', 'team', true],
         'wishes.save'       => ['act_wishes_save', 'team', true],
         'wishes.delete'     => ['act_wishes_delete', 'team', true],

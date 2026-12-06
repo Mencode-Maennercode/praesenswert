@@ -5,7 +5,6 @@ DirectoryIndex index.html
 
 <IfModule mod_headers.c>
   Header set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
-  Header set Strict-Transport-Security "max-age=31536000; includeSubDomains"
   Header set X-Frame-Options "DENY"
   Header set X-Content-Type-Options "nosniff"
   Header set Referrer-Policy "no-referrer"
@@ -24,6 +23,7 @@ DirectoryIndex index.html
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
+  RewriteBase /hebammen-plan/
 
   # Nur HTTPS
   RewriteCond %{HTTPS} !=on

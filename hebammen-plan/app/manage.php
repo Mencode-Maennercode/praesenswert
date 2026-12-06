@@ -6,9 +6,9 @@ declare(strict_types=1);
 // Rechte: Team/persönlich nur für sich selbst ("eingetragen als" bzw. eigenes Konto), Leitung alles.
 
 const DP_PREF_LEVELS = ['ja', 'manchmal', 'notfalls', 'nie'];
-const DP_RULES_SOFT = ['wunsch_frei', 'wunsch_schicht', 'pref_notfalls', 'pref_manchmal', 'naechte_folge', 'soll', 'wochenende', 'rhythmus'];
+const DP_RULES_SOFT = ['wunsch_frei', 'wunsch_schicht', 'pref_notfalls', 'pref_manchmal', 'naechte_folge', 'soll', 'wochenende', 'rhythmus', 'grenze'];
 const DP_RULES_ALL = ['abwesend', 'nie', 'doppelt', 'ruhezeit', 'besetzung', 'wunsch_frei', 'wunsch_schicht', 'pref_notfalls',
-    'pref_manchmal', 'naechte_folge', 'soll', 'wochenende', 'rhythmus'];
+    'pref_manchmal', 'naechte_folge', 'soll', 'wochenende', 'rhythmus', 'grenze'];
 
 function dp_is_lead(): bool
 {
@@ -269,6 +269,71 @@ function act_prefs_set(array $in): array
     }
     $after = array_values($clean);
     dp_audit('prefs.set', 'staff', $id, ['staffId' => $id, 'cells' => $before], ['staffId' => $id, 'cells' => $after]);
+    return ['before' => $before, 'after' => $after];
+}
+
+// ------------------------------------------------------------------ Grenzen ("nur x … im Monat / am Stück")
+
+const DP_LIMIT_COMBOS = ['row:night', 'row:any', 'row:shift', 'month:night', 'month:any', 'month:weekend', 'month:shift'];
+
+function dp_limit_row(array $r): array
+{
+    return [
+        'id' => (int)$r['id'],
+        'staffId' => $r['staff_id'] === null ? null : (int)$r['staff_id'],
+        'kind' => $r['kind'], 'target' => $r['target'],
+        'shiftTypeId' => $r['shift_type_id'] === null ? null : (int)$r['shift_type_id'],
+        'max' => (int)$r['max_count'],
+    ];
+}
+
+/** Grenzen einer Person plus die allgemeinen (staffId null = nur die allgemeinen). */
+function act_limits_list(array $in): array
+{
+    v_only($in, ['staffId']);
+    $id = v_int($in, 'staffId', 1, PHP_INT_MAX, false);
+    if ($id === null) {
+        $rows = db_q('SELECT * FROM limits WHERE staff_id IS NULL ORDER BY id')->fetchAll();
+    } else {
+        dp_require_self_or_lead($id);
+        $rows = db_q('SELECT * FROM limits WHERE staff_id IS NULL OR staff_id = ? ORDER BY id', [$id])->fetchAll();
+    }
+    return ['limits' => array_map('dp_limit_row', $rows)];
+}
+
+/** Setzt eine Grenze (max null = entfernen). staffId null = für alle (nur Leitung). before/after = {max} für Rückgängig. */
+function act_limits_set(array $in): array
+{
+    v_only($in, ['staffId', 'kind', 'target', 'shiftTypeId', 'max']);
+    $id = v_int($in, 'staffId', 1, PHP_INT_MAX, false);
+    if ($id === null) {
+        if (!dp_is_lead()) throw new ApiError(403, 'Nur die Dienstplanleitung darf Grenzen für alle setzen.');
+    } else {
+        dp_require_self_or_lead($id);
+    }
+    $kind = v_enum($in, 'kind', ['row', 'month']);
+    $target = v_enum($in, 'target', ['night', 'any', 'weekend', 'shift']);
+    if (!in_array("$kind:$target", DP_LIMIT_COMBOS, true)) v_fail('target');
+    $shift = v_int($in, 'shiftTypeId', 1, PHP_INT_MAX, false);
+    if ($target === 'shift') {
+        if ($shift === null || !db_q('SELECT 1 FROM shift_types WHERE id = ?', [$shift])->fetchColumn()) v_fail('shiftTypeId');
+    } else {
+        $shift = null;
+    }
+    $max = v_int($in, 'max', 0, 31, false);
+    $old = db_q('SELECT * FROM limits WHERE COALESCE(staff_id, 0) = ? AND kind = ? AND target = ? AND COALESCE(shift_type_id, 0) = ?',
+        [$id ?? 0, $kind, $target, $shift ?? 0])->fetch();
+    $before = ['max' => $old ? (int)$old['max_count'] : null];
+    if ($max === null) {
+        if ($old) db_q('DELETE FROM limits WHERE id = ?', [$old['id']]);
+    } elseif ($old) {
+        db_q('UPDATE limits SET max_count = ? WHERE id = ?', [$max, $old['id']]);
+    } else {
+        db_q('INSERT INTO limits(staff_id, kind, target, shift_type_id, max_count, created_at) VALUES(?,?,?,?,?,?)', [$id, $kind, $target, $shift, $max, time()]);
+    }
+    $after = ['max' => $max];
+    $key = ['staffId' => $id, 'kind' => $kind, 'target' => $target, 'shiftTypeId' => $shift];
+    dp_audit('limits.set', 'limit', $id ?? 'all', $key + $before, $key + $after);
     return ['before' => $before, 'after' => $after];
 }
 
