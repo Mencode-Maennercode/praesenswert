@@ -287,7 +287,13 @@ function dp_limit_row(array $r): array
     ];
 }
 
-/** Grenzen einer Person plus die allgemeinen (staffId null = nur die allgemeinen). */
+/** Wer legt die Regeln fest: jede Person selbst (Standard) oder die Leitung für das ganze Team. Es gilt immer nur eine Quelle. */
+function dp_limits_mode(): string
+{
+    return setting('limits_mode', 'person') === 'team' ? 'team' : 'person';
+}
+
+/** Grenzen einer Person bzw. (staffId null) die für das ganze Team, plus der Modus. */
 function act_limits_list(array $in): array
 {
     v_only($in, ['staffId']);
@@ -296,9 +302,9 @@ function act_limits_list(array $in): array
         $rows = db_q('SELECT * FROM limits WHERE staff_id IS NULL ORDER BY id')->fetchAll();
     } else {
         dp_require_self_or_lead($id);
-        $rows = db_q('SELECT * FROM limits WHERE staff_id IS NULL OR staff_id = ? ORDER BY id', [$id])->fetchAll();
+        $rows = db_q('SELECT * FROM limits WHERE staff_id = ? ORDER BY id', [$id])->fetchAll();
     }
-    return ['limits' => array_map('dp_limit_row', $rows)];
+    return ['mode' => dp_limits_mode(), 'limits' => array_map('dp_limit_row', $rows)];
 }
 
 /** Setzt eine Grenze (max null = entfernen). staffId null = für alle (nur Leitung). before/after = {max} für Rückgängig. */
@@ -310,6 +316,7 @@ function act_limits_set(array $in): array
         if (!dp_is_lead()) throw new ApiError(403, 'Nur die Dienstplanleitung darf Grenzen für alle setzen.');
     } else {
         dp_require_self_or_lead($id);
+        if (dp_limits_mode() === 'team') throw new ApiError(409, 'Die Regeln legt gerade die Dienstplanleitung für das ganze Team fest.');
     }
     $kind = v_enum($in, 'kind', ['row', 'month']);
     $target = v_enum($in, 'target', ['night', 'any', 'weekend', 'shift']);
@@ -507,6 +514,7 @@ function dp_settings_payload(): array
         'pwMail' => (string)setting('pw_mail', ''),
         'leadTwofa' => dp_lead_2fa_on() && setting('lead_totp_secret') !== null,
         'ruleWeights' => dp_rule_weights(),
+        'limitsMode' => dp_limits_mode(),
         'staffWithoutPassword' => (int)db_q('SELECT COUNT(*) FROM staff WHERE active = 1 AND password_hash IS NULL')->fetchColumn(),
     ];
 }
@@ -521,7 +529,7 @@ function act_settings_get(array $in): array
 function act_settings_set(array $in): array
 {
     v_only($in, ['key', 'value']);
-    $key = v_enum($in, 'key', ['weeklyHours', 'vacationCounting', 'vacationDefault', 'maxNightsDefault', 'loginMode', 'ruleWeights', 'passwordMin', 'pwDelivery', 'pwMail']);
+    $key = v_enum($in, 'key', ['weeklyHours', 'vacationCounting', 'vacationDefault', 'maxNightsDefault', 'loginMode', 'ruleWeights', 'passwordMin', 'pwDelivery', 'pwMail', 'limitsMode']);
     $before = dp_settings_payload()[$key];
     switch ($key) {
         case 'weeklyHours': setting_set('weekly_hours', (string)v_num($in, 'value', 1, 60)); break;
@@ -535,6 +543,7 @@ function act_settings_set(array $in): array
             if ($mode !== $before) db_q("DELETE FROM sessions WHERE kind <> 'lead'");
             break;
         case 'passwordMin': setting_set('password_min', (string)v_int($in, 'value', DP_PW_MIN_FLOOR, 64)); break;
+        case 'limitsMode': setting_set('limits_mode', v_enum($in, 'value', ['person', 'team'])); break;
         case 'pwDelivery': setting_set('pw_delivery', v_enum($in, 'value', ['mail', 'print'])); break;
         case 'pwMail':
             $m = trim(v_str($in, 'value', 0, 120));
