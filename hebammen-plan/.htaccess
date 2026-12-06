@@ -34,8 +34,8 @@ DirectoryIndex index.html
   RewriteRule (^|/)\. - [F]
   RewriteRule \.(sqlite|sqlite3|db|sql|key|log|ini|bak|env|json|lock|md)$ - [F,NC]
   RewriteRule ^(app|data|scripts|node_modules|web)(/|$) - [F,NC]
-  RewriteCond %{REQUEST_URI} !/(api/index|setup-once).php$
-  RewriteRule .php$ - [F,NC]
+  RewriteCond %{REQUEST_URI} !/api/index\.php$
+  RewriteRule \.php$ - [F,NC]
   RewriteCond %{REQUEST_URI} !/api/index\.php$
   RewriteRule ^api/ - [F]
 
