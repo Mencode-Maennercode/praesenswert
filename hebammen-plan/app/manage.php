@@ -48,6 +48,8 @@ function dp_staff_full(int $id): ?array
         'maxNights' => $r['max_nights'] === null ? null : (int)$r['max_nights'],
         'note' => $r['note'],
         'hasPassword' => $r['password_hash'] !== null,
+        'mustChange' => (bool)$r['must_change'],
+        'email' => (string)$r['email'],
     ];
 }
 
@@ -69,9 +71,9 @@ function act_staff_get(array $in): array
 /** Felder → DB-Spalten. Team darf nur die eigene Notiz ändern. */
 function act_staff_update(array $in): array
 {
-    $leadKeys = ['name', 'firstName', 'lastName', 'active', 'scopeType', 'scopeValue', 'vacationDays', 'vacationCarry', 'rhythm', 'rhythmAnchor', 'maxNights'];
+    $leadKeys = ['name', 'firstName', 'lastName', 'active', 'scopeType', 'scopeValue', 'vacationDays', 'vacationCarry', 'rhythm', 'rhythmAnchor', 'maxNights', 'email'];
     // photo/hasPassword dürfen mitkommen (Rückgängig schickt das ganze before-Objekt), werden aber ignoriert
-    v_only($in, array_merge(['id', 'note', 'photo', 'hasPassword'], $leadKeys));
+    v_only($in, array_merge(['id', 'note', 'photo', 'hasPassword', 'mustChange'], $leadKeys));
     $id = v_int($in, 'id', 1, PHP_INT_MAX);
     dp_require_self_or_lead($id);
     if (!dp_is_lead()) {
@@ -99,6 +101,11 @@ function act_staff_update(array $in): array
     }
     if (array_key_exists('rhythmAnchor', $in)) $set['rhythm_anchor'] = v_date($in, 'rhythmAnchor', false);
     if (array_key_exists('maxNights', $in)) $set['max_nights'] = v_int($in, 'maxNights', 1, 14, false);
+    if (array_key_exists('email', $in)) {
+        $mail = trim(v_str($in, 'email', 0, 120));
+        if ($mail !== '' && !dp_mail_valid($mail)) v_fail('email');
+        $set['email'] = $mail;
+    }
     if (array_key_exists('note', $in)) $set['note'] = v_str($in, 'note', 0, 1000);
     if (isset($set['scope_type'], $set['scope_value']) && $set['scope_type'] === 'shifts' && $set['scope_value'] > 31) v_fail('scopeValue');
     if (!$set) v_fail('id');
@@ -133,9 +140,9 @@ function act_staff_set_password(array $in): array
 {
     v_only($in, ['staffId', 'password']);
     $id = v_int($in, 'staffId', 1, PHP_INT_MAX);
-    $pw = v_str($in, 'password', 10, 200);
+    $pw = v_str($in, 'password', dp_pw_min(), 200);
     if (!db_q('SELECT 1 FROM staff WHERE id = ?', [$id])->fetchColumn()) v_fail('staffId');
-    db_q('UPDATE staff SET password_hash = ?, updated_at = ? WHERE id = ?', [dp_hash_password($pw), time(), $id]);
+    db_q('UPDATE staff SET password_hash = ?, must_change = 1, updated_at = ? WHERE id = ?', [dp_hash_password($pw), time(), $id]);
     db_q('DELETE FROM sessions WHERE staff_id = ?', [$id]);
     dp_audit('staff.password', 'staff', $id);
     return ['ok' => true];
@@ -365,6 +372,10 @@ function dp_settings_payload(): array
         'vacationDefault' => (float)setting('vacation_default', '54'),
         'maxNightsDefault' => (int)setting('max_nights_default', '4'),
         'loginMode' => setting('login_mode', 'team'),
+        'passwordMin' => dp_pw_min(),
+        'pwDelivery' => setting('pw_delivery', 'print'),
+        'pwMail' => (string)setting('pw_mail', ''),
+        'leadTwofa' => dp_lead_2fa_on() && setting('lead_totp_secret') !== null,
         'ruleWeights' => dp_rule_weights(),
         'staffWithoutPassword' => (int)db_q('SELECT COUNT(*) FROM staff WHERE active = 1 AND password_hash IS NULL')->fetchColumn(),
     ];
@@ -380,7 +391,7 @@ function act_settings_get(array $in): array
 function act_settings_set(array $in): array
 {
     v_only($in, ['key', 'value']);
-    $key = v_enum($in, 'key', ['weeklyHours', 'vacationCounting', 'vacationDefault', 'maxNightsDefault', 'loginMode', 'ruleWeights']);
+    $key = v_enum($in, 'key', ['weeklyHours', 'vacationCounting', 'vacationDefault', 'maxNightsDefault', 'loginMode', 'ruleWeights', 'passwordMin', 'pwDelivery', 'pwMail']);
     $before = dp_settings_payload()[$key];
     switch ($key) {
         case 'weeklyHours': setting_set('weekly_hours', (string)v_num($in, 'value', 1, 60)); break;
@@ -392,6 +403,13 @@ function act_settings_set(array $in): array
             setting_set('login_mode', $mode);
             // Moduswechsel: Anmeldungen der alten Art dürfen nicht weiterlaufen
             if ($mode !== $before) db_q("DELETE FROM sessions WHERE kind <> 'lead'");
+            break;
+        case 'passwordMin': setting_set('password_min', (string)v_int($in, 'value', DP_PW_MIN_FLOOR, 64)); break;
+        case 'pwDelivery': setting_set('pw_delivery', v_enum($in, 'value', ['mail', 'print'])); break;
+        case 'pwMail':
+            $m = trim(v_str($in, 'value', 0, 120));
+            if ($m !== '' && !dp_mail_valid($m)) v_fail('value');
+            setting_set('pw_mail', $m);
             break;
         case 'ruleWeights':
             $w = $in['value'] ?? null;
@@ -410,7 +428,7 @@ function act_settings_set(array $in): array
 function act_settings_team_password(array $in): array
 {
     v_only($in, ['password']);
-    $pw = v_str($in, 'password', 12, 200);
+    $pw = v_str($in, 'password', dp_pw_min(), 200);
     if (dp_verify_password($pw, setting('lead_password_hash'))) throw new ApiError(400, 'Muss sich vom Leitungs-Passwort unterscheiden.', ['field' => 'password']);
     setting_set('team_password_hash', dp_hash_password($pw));
     // Geteiltes Passwort geändert → alle Team-Geräte neu anmelden
@@ -423,7 +441,7 @@ function act_settings_lead_password(array $in): array
 {
     v_only($in, ['current', 'password']);
     $cur = v_str($in, 'current', 1, 200);
-    $pw = v_str($in, 'password', 14, 200);
+    $pw = v_str($in, 'password', dp_pw_min(), 200);
     dp_throttle_check(true);
     if (!dp_verify_password($cur, setting('lead_password_hash'))) dp_login_failed(true);
     if (dp_verify_password($pw, setting('team_password_hash'))) throw new ApiError(400, 'Muss sich vom Team-Passwort unterscheiden.', ['field' => 'password']);

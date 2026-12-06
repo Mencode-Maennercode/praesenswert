@@ -51,7 +51,26 @@ function db(): PDO
     $pdo->exec('PRAGMA journal_mode = WAL');
     $pdo->exec('PRAGMA busy_timeout = 5000');
     $pdo->exec('PRAGMA synchronous = NORMAL');
+    dp_migrate($pdo);
     return $GLOBALS["dp_pdo"] = $pdo;
+}
+
+/** Schema-Stand 1 → 2: E-Mail + "Passwort beim ersten Login ändern" je Person. */
+function dp_migrate(PDO $pdo): void
+{
+    $v = (int)$pdo->query('PRAGMA user_version')->fetchColumn();
+    if ($v >= 2) return;
+    $pdo->exec('BEGIN IMMEDIATE');
+    try {
+        $cols = array_column($pdo->query('PRAGMA table_info(staff)')->fetchAll(), 'name');
+        if (!in_array('email', $cols, true)) $pdo->exec("ALTER TABLE staff ADD COLUMN email TEXT NOT NULL DEFAULT ''");
+        if (!in_array('must_change', $cols, true)) $pdo->exec('ALTER TABLE staff ADD COLUMN must_change INTEGER NOT NULL DEFAULT 0');
+        $pdo->exec('PRAGMA user_version = 2');
+        $pdo->exec('COMMIT');
+    } catch (Throwable $e) {
+        $pdo->exec('ROLLBACK');
+        throw $e;
+    }
 }
 
 function db_close(): void
@@ -123,4 +142,5 @@ require __DIR__ . '/maintenance.php';
 require __DIR__ . '/api.php';
 require __DIR__ . '/absences.php';
 require __DIR__ . '/manage.php';
+require __DIR__ . '/access.php';
 require __DIR__ . '/plan.php';

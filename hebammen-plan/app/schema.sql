@@ -22,6 +22,8 @@ CREATE TABLE staff (
   max_nights     INTEGER,                       -- NULL = Standard aus Einstellungen
   note           TEXT NOT NULL DEFAULT '',
   password_hash  TEXT,                          -- nur Login-Modus 'personal'
+  email          TEXT NOT NULL DEFAULT '',      -- optional: Ziel für das Initialpasswort
+  must_change    INTEGER NOT NULL DEFAULT 0,    -- 1 = Initial-/Admin-Passwort, beim ersten Login ersetzen
   sort           INTEGER NOT NULL DEFAULT 0,
   created_at     INTEGER NOT NULL,
   updated_at     INTEGER NOT NULL
@@ -153,4 +155,4 @@ CREATE TABLE throttle (
   locked_until INTEGER NOT NULL DEFAULT 0
 );
 
-PRAGMA user_version = 1;
+PRAGMA user_version = 2;

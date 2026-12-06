@@ -25,6 +25,11 @@ function dp_actions(): array
         'staff.update'      => ['act_staff_update', 'team', true],
         'staff.create'      => ['act_staff_create', 'lead', true],
         'staff.setPassword' => ['act_staff_set_password', 'lead', true],
+        'staff.initPassword' => ['act_staff_init_password', 'lead', true],
+        'me.setPassword'    => ['act_me_set_password', 'team', true],
+        'settings.twofaBegin'   => ['act_twofa_begin', 'lead', true],
+        'settings.twofaConfirm' => ['act_twofa_confirm', 'lead', true],
+        'settings.twofaOff'     => ['act_twofa_off', 'lead', true],
         'prefs.get'         => ['act_prefs_get', 'team', true],
         'prefs.set'         => ['act_prefs_set', 'team', true],
         'wishes.list'       => ['act_wishes_list', 'team', true],
@@ -110,6 +115,11 @@ function dp_api_handle(): array
         if (!$s) throw new ApiError(401, 'Bitte neu anmelden.');
         if ($role === 'lead' && $s['kind'] !== 'lead') throw new ApiError(403, 'Nur für die Leitung.');
     }
+    // Initial-/Admin-Passwort: erst ein eigenes festlegen, vorher ist sonst nichts erreichbar
+    if ($s && $s['kind'] === 'personal' && !in_array($action, ['session', 'logout', 'me.setPassword'], true)
+        && (int)db_q('SELECT must_change FROM staff WHERE id = ?', [$s['staff_id']])->fetchColumn() === 1) {
+        throw new ApiError(403, 'Bitte zuerst ein eigenes Passwort festlegen.', ['mustChange' => true]);
+    }
     if ($csrf) {
         $tok = $_SERVER['HTTP_X_CSRF'] ?? '';
         if (!$s || !is_string($tok) || !hash_equals($s['csrf'], $tok)) throw new ApiError(403, 'Sitzung abgelaufen. Bitte Seite neu laden.');
@@ -128,7 +138,11 @@ function dp_session_payload(): array
         'staffId' => isset($s['staff_id']) ? (int)$s['staff_id'] : null,
         'actingStaffId' => isset($s['acting_staff']) ? (int)$s['acting_staff'] : null,
         'loginMode' => setting('login_mode', 'team'),
-        'leadSetupRequired' => setting('lead_totp_secret') === null,
+        'passwordMin' => dp_pw_min(),
+        'leadTwofa' => dp_lead_2fa_on() && setting('lead_totp_secret') !== null,
+        'leadSetupRequired' => dp_lead_2fa_on() && setting('lead_totp_secret') === null,
+        'mustChange' => ($s['kind'] ?? '') === 'personal'
+            && (int)db_q('SELECT must_change FROM staff WHERE id = ?', [$s['staff_id']])->fetchColumn() === 1,
         'teamName' => setting('team_name', 'Hebammen am Marienhospital Bonn'),
         'vacationCountMode' => setting('vacation_counting', 'mo_fr'),
     ];
@@ -166,13 +180,17 @@ function act_login(array $in): array
     } else {
         v_only($in, ['kind', 'password', 'code']);
         $pw = v_str($in, 'password', 1, 200);
-        $code = v_code6($in, 'code');
         $okPw = dp_verify_password($pw, setting('lead_password_hash'));
-        $enc = setting('lead_totp_secret');
-        $secret = $enc !== null ? dp_decrypt($enc) : null;
-        $step = $secret !== null ? totp_verify($secret, $code, (int)setting('lead_totp_last_step', '0')) : null;
-        if (!$okPw || $step === null) dp_login_failed(true);
-        setting_set('lead_totp_last_step', (string)$step);
+        if (dp_lead_2fa_on()) {
+            $code = v_code6($in, 'code');
+            $enc = setting('lead_totp_secret');
+            $secret = $enc !== null ? dp_decrypt($enc) : null;
+            $step = $secret !== null ? totp_verify($secret, $code, (int)setting('lead_totp_last_step', '0')) : null;
+            if (!$okPw || $step === null) dp_login_failed(true);
+            setting_set('lead_totp_last_step', (string)$step);
+        } elseif (!$okPw) {
+            dp_login_failed(true);
+        }
         dp_throttle_success();
         dp_session_create('lead');
         dp_audit('login', 'session', null, null, ['kind' => 'lead']);
@@ -220,6 +238,7 @@ function act_lead_setup_confirm(array $in): array
     setting_set('lead_totp_pending', null);
     setting_set('lead_setup_hash', null);
     setting_set('lead_setup_expires', null);
+    setting_set('lead_2fa', '1');
     dp_throttle_success();
     dp_session_create('lead');
     dp_audit('lead.2fa_setup', 'settings', 'lead_totp');
