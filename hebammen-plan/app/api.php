@@ -24,6 +24,7 @@ function dp_actions(): array
         'staff.get'         => ['act_staff_get', 'team', true],
         'staff.update'      => ['act_staff_update', 'team', true],
         'staff.create'      => ['act_staff_create', 'lead', true],
+        'staff.photo'       => ['act_staff_photo', 'lead', true],
         'staff.setPassword' => ['act_staff_set_password', 'lead', true],
         'staff.initPassword' => ['act_staff_init_password', 'lead', true],
         'me.setPassword'    => ['act_me_set_password', 'team', true],
@@ -59,6 +60,10 @@ function dp_actions(): array
 function dp_api_main(): void
 {
     dp_security_headers();
+    if (($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && ($_GET['a'] ?? '') === 'photo') {
+        dp_photo_serve();
+        return;
+    }
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store');
     try {
@@ -294,7 +299,7 @@ function dp_staff_rows(bool $full): array
             'id' => (int)$r['id'],
             'name' => $r['name'],
             'firstName' => $r['first_name'],
-            'photo' => $r['photo'] ? '/team/' . $r['photo'] : null,
+            'photo' => dp_photo_url($r['photo']),
         ];
         if (!$full) return $base;
         return $base + [

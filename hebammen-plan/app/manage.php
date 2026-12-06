@@ -37,7 +37,7 @@ function dp_staff_full(int $id): ?array
         'name' => $r['name'],
         'firstName' => $r['first_name'],
         'lastName' => $r['last_name'],
-        'photo' => $r['photo'] ? '/team/' . $r['photo'] : null,
+        'photo' => dp_photo_url($r['photo']),
         'active' => (bool)$r['active'],
         'scopeType' => $r['scope_type'],
         'scopeValue' => (float)$r['scope_value'],
@@ -134,6 +134,71 @@ function act_staff_create(array $in): array
     $after = dp_staff_full($id);
     dp_audit('staff.create', 'staff', $id, null, $after);
     return ['before' => null, 'after' => $after];
+}
+
+// ------------------------------------------------------------------ Fotos
+// Hochgeladene Fotos liegen in data/photos/ (nie im Repo, nie im Webroot) und kommen per GET api/index.php?a=photo&f=…
+// In der DB: "u:<datei>" = hochgeladen, sonst Dateiname aus public/team/ (Erstbestand).
+
+const DP_PHOTO_FILE = '/^[1-9][0-9]{0,9}-[a-f0-9]{16}\.jpg$/';
+
+function dp_photo_dir(): string { return dp_data_dir() . '/photos'; }
+
+function dp_photo_url(?string $raw): ?string
+{
+    if ($raw === null || $raw === '') return null;
+    return str_starts_with($raw, 'u:') ? 'api/index.php?a=photo&f=' . substr($raw, 2) : '/team/' . $raw;
+}
+
+/** GET api/index.php?a=photo&f=<datei> – ohne Sitzung (Fotos sind auch beim persönlichen Login vorab sichtbar). */
+function dp_photo_serve(): void
+{
+    $f = $_GET['f'] ?? '';
+    $path = dp_photo_dir() . '/' . (is_string($f) ? $f : '');
+    if (!is_string($f) || !preg_match(DP_PHOTO_FILE, $f) || !is_file($path)) {
+        http_response_code(404);
+        header('Content-Type: text/plain; charset=utf-8');
+        echo 'Not found';
+        return;
+    }
+    header('Content-Type: image/jpeg');
+    header('Content-Length: ' . filesize($path));
+    header('Cache-Control: private, max-age=31536000, immutable');
+    readfile($path);
+}
+
+/** Foto setzen: {id, data: JPEG als Base64} oder {id, photo: URL wie aus staff.get / null} (Rückgängig, Entfernen). */
+function act_staff_photo(array $in): array
+{
+    v_only($in, ['id', 'data', 'photo']);
+    $id = v_int($in, 'id', 1, PHP_INT_MAX);
+    if (!db_q('SELECT 1 FROM staff WHERE id = ?', [$id])->fetchColumn()) v_fail('id');
+
+    if (array_key_exists('data', $in)) {
+        $bin = base64_decode(v_str($in, 'data', 100, 480000), true);
+        if ($bin === false || strlen($bin) > 350000 || !str_starts_with($bin, "\xFF\xD8\xFF")) v_fail('data');
+        $info = @getimagesizefromstring($bin);
+        if (!$info || $info[2] !== IMAGETYPE_JPEG || $info[0] < 32 || $info[1] < 32 || $info[0] > 1200 || $info[1] > 1200) v_fail('data');
+        $dir = dp_photo_dir();
+        if (!is_dir($dir) && !mkdir($dir, 0750, true) && !is_dir($dir)) throw new RuntimeException('Fotoordner fehlt');
+        $file = $id . '-' . bin2hex(random_bytes(8)) . '.jpg';
+        if (file_put_contents($dir . '/' . $file, $bin, LOCK_EX) !== strlen($bin)) throw new RuntimeException('Foto nicht gespeichert');
+        $raw = 'u:' . $file;
+    } elseif (array_key_exists('photo', $in)) {
+        $url = v_str($in, 'photo', 1, 120, false);
+        if ($url === null) $raw = null;
+        elseif (preg_match('#^/team/([A-Za-z0-9._-]{1,80})$#', $url, $m) && !str_starts_with($m[1], '.')) $raw = $m[1];
+        elseif (preg_match('#^api/index\.php\?a=photo&f=(.+)$#', $url, $m) && preg_match(DP_PHOTO_FILE, $m[1]) && is_file(dp_photo_dir() . '/' . $m[1])) $raw = 'u:' . $m[1];
+        else v_fail('photo');
+    } else {
+        v_fail('data');
+    }
+
+    $before = dp_staff_full($id);
+    db_q('UPDATE staff SET photo = ?, updated_at = ? WHERE id = ?', [$raw, time(), $id]);
+    $after = dp_staff_full($id);
+    dp_audit('staff.photo', 'staff', $id, ['photo' => $before['photo']], ['photo' => $after['photo']]);
+    return ['before' => $before, 'after' => $after];
 }
 
 function act_staff_set_password(array $in): array
