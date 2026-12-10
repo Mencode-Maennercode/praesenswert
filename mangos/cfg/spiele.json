@@ -1,0 +1,6 @@
+[
+  {"nr": 1, "name": "Hirn oder Matsch", "typ": "analog", "regel": "Das Quiz", "intro": ["Hirn", "oder", "Matsch"], "modus": "Best of 10", "quiz": true},
+  {"nr": 2, "name": "Deckel auf den Punkt", "typ": "analog", "regel": "Bierdeckel-Zielwerfen", "intro": ["Deckel", "auf den", "Punkt"], "modus": "3 Runden · Best of 5", "ziel": 3},
+  {"nr": 3, "name": "Pixel und Panik", "typ": "analog", "regel": "Wer ist das – und wo war's?", "intro": ["Pixel", "und", "Panik"], "modus": "Meiste Treffer gewinnt", "pixel": true},
+  {"nr": 4, "name": "Maul zu und zappeln", "typ": "analog", "regel": "Pantomime", "intro": ["Maul zu", "und", "zappeln"], "modus": "Best of 5", "ziel": 3}
+]

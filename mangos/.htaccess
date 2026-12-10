@@ -1,0 +1,23 @@
+# praesenzwert.de/mangos – Webversion der Show-Steuerung
+Options -Indexes
+DirectoryIndex index.html
+
+RewriteEngine On
+RewriteBase /mangos/
+
+RewriteCond %{HTTPS} off
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# Laufzeitdaten und Rohkonfiguration nicht ausliefern
+RewriteRule ^(_data|cfg)(/|$) - [F,L]
+
+# Kurze Adressen /mangos/tv und /mangos/ipad
+RewriteRule ^(tv|ipad)/$ $1 [R=301,L]
+RewriteRule ^(tv|ipad)$ $1.html [L]
+
+<IfModule mod_headers.c>
+  Header set X-Robots-Tag "noindex, nofollow"
+  <FilesMatch "\.(html|js|json)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>

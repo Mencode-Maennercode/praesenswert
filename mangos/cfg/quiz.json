@@ -1,0 +1,15 @@
+[
+  {"frage":"Wer durfte als einzige „Frau“ bei einer Männertour übernachten?","antwort":"Ludmilla","hintergrund":"Ludmilla ist eine Gummipuppe.","bilder":["f01.jpg"]},
+  {"frage":"Wer besitzt als Einziger ein Gas-Zertifikat zur Prüfung von Gasflaschen – und wie kam es dazu?","antwort":"Daniel","hintergrund":"Hielt die Gasflasche für leer, obwohl sie voll war – fiel erst kurz vor der Abreise auf.","bilder":["f02.jpg"]},
+  {"frage":"Wen aus der Runde würde man als „Ramla“ bezeichnen?","antwort":"Tim","hintergrund":"","bilder":["f03.jpg"]},
+  {"frage":"Welches legendäre Ereignis bezeichnet man bei den „Morrisys“ als Blackout Day?","antwort":"Wanderung von Dernau zur Bauch","hintergrund":"Im Anschluss wurde alles vollgekotzt.","bilder":["f04a.jpg","f04b.jpg"]},
+  {"frage":"Wer wurde als Kind nach dem Bau einer Eisbahn mit einer grünen Schippe verprügelt?","antwort":"Julian","hintergrund":"Laura hat ihn gehauen, weil er die Eisbahn nicht räumen ließ.","bilder":["f05.jpg"]},
+  {"frage":"Auf welcher Tour gab es ein neuseeländisches Frühstück?","antwort":"Willingen","hintergrund":"Grants Jagd war erfolglos – am nächsten Tag gab's Röstis mit Brötchen aus der Pfanne.","bilder":["f06.jpg"]},
+  {"frage":"Wer war beim ersten gemeinsamen Krimidinner das erste Todesopfer?","antwort":"Tim","hintergrund":"","bilder":["f07.jpg"]},
+  {"frage":"Wer ist als legendärer Dacia-Verkäufer bekannt und verkauft einen Dacia gerne als „Mercedes“?","antwort":"Roman","hintergrund":"Nutzt jede Gelegenheit, um Autos zu verkaufen.","bilder":["f08.jpg"]},
+  {"frage":"Welche Männertour verzögerte sich um mindestens zwei Stunden?","antwort":"Die Fahrradtour nach Bitburg","hintergrund":"Zwei Stunden Zwischenstopp in Dernau wegen einer Fahrradpanne.","bilder":["f09.jpg"]},
+  {"frage":"Wer fiel bei der Bitburg-Tour durch sein besonders intensives „Konditionstraining“ auf?","antwort":"Daniel","hintergrund":"Hat sämtliche Fahrrad-Akkus leer gefahren.","bilder":["f10.jpg"]},
+  {"frage":"Wer ist die Pokerqueen in der Runde?","antwort":"Susi","hintergrund":"","bilder":["f11.jpg"]},
+  {"frage":"Wer in der Runde ist für sein besonderes Talent bekannt, sich Gegenstände, Materialien etc. pp. auszuleihen?","antwort":"Dennis","hintergrund":"","bilder":["f12.jpg"]},
+  {"stechen":true,"frage":"Jetzt seid ihr gefragt!","regeln":["30 Sekunden Murmelphase","Jede Gruppe überlegt sich eine Frage zu den gemeinsamen Touren","Die Frage geht an die gegnerische Gruppe","Die fragende Gruppe muss die Antwort natürlich kennen","Weiter unentschieden? Das Stechen wird wiederholt"],"antwort":"Zwei Gruppen. Zwei Fragen. Ein Gewinner.","hintergrund":"Auflösung startet die 30-Sekunden-Murmelphase.","bilder":[]}
+]

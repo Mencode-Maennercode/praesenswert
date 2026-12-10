@@ -1,0 +1,21 @@
+{
+  "_info": "Geheimes Drehbuch des Team-Rads. 'rad' = Reihenfolge der Felder auf dem Rad (Feld 0 = Strafe). 'ablauf' = wer bei Dreh 1..10 gezogen wird, Team 0 = Rot, 1 = Blau. Tricks: normal, knapp, zurueck, turbo, tausch, strafeZurueck (Ziel muss Feld 1 sein), strafeKnapp (Ziel muss letztes Feld sein), strafeTurbo (bremst kurz vor Strafe fast ab, dann Turbo). Strafe wird NIE gezogen.",
+  "strafe": { "name": "Marcel", "bild": "marcel.png" },
+  "rad": ["Strafe", "Roman", "Julia", "Daniel", "Nora", "Grant", "Tim", "Laura", "Kathy", "Susi", "Saskia"],
+  "personen": {
+    "Susi": "susi.png", "Nora": "nora.png", "Tim": "tim.png", "Roman": "roman.png", "Saskia": "saskia.png",
+    "Daniel": "daniel.png", "Laura": "laura.png", "Kathy": "kathy.png", "Julia": "julia.png", "Grant": "grant.png"
+  },
+  "ablauf": [
+    { "name": "Tim", "team": 0, "trick": "knapp" },
+    { "name": "Kathy", "team": 1, "trick": "zurueck" },
+    { "name": "Roman", "team": 0, "trick": "strafeZurueck" },
+    { "name": "Daniel", "team": 1, "trick": "turbo" },
+    { "name": "Susi", "team": 0, "trick": "tausch" },
+    { "name": "Julia", "team": 1, "trick": "knapp" },
+    { "name": "Nora", "team": 0, "trick": "strafeTurbo" },
+    { "name": "Laura", "team": 1, "trick": "zurueck" },
+    { "name": "Saskia", "team": 0, "trick": "strafeKnapp" },
+    { "name": "Grant", "team": 1, "trick": "turbo" }
+  ]
+}
