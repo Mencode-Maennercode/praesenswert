@@ -18,7 +18,7 @@ const FARBE = ['#e0101e', '#1c63e8'], TEAMNAME = ['TEAM ROT', 'TEAM BLAU'];
 
 let root = null, tl = null, audio = null, pend = [], sync = null;
 // Timeline läuft an der Musik entlang, damit Bild und Ton nie auseinanderlaufen
-import { media, go } from './sounds.js';
+import { media, go } from './sounds.js?v=mxj59dt9';
 const el = (tag, css, html = '') => { const e = document.createElement(tag); if (css) e.style.cssText = css; e.innerHTML = html; return e; };
 
 export function outroStop() {
