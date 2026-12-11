@@ -161,11 +161,11 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000;cursor:none;col
       <div class="mid"><span class="md"></span><b class="ziel"></b></div>
       <div class="tm"><div class="led"><b class="z1">0</b></div><span class="nm"><i style="background:#1c63e8"></i><span class="n1"></span></span></div></div></div>
 </div>
-<div id="sound">Einmal tippen / klicken für Ton</div>
+<div id="sound">🔊 Einmal tippen / klicken für Ton</div>
 <script src="./net.js"></script>
 <script src="./gsap.min.js"></script>
 <script type="module">
-import {play,unlock} from './sounds.js';
+import {play,unlock,media,go} from './sounds.js';
 import {rad,radStop} from './rad.js';
 import {outro,outroStop} from './outro.js';
 const $=s=>document.querySelector(s);
@@ -205,9 +205,9 @@ function qr(an){gsap.to('#qr',{autoAlpha:an?1:0,duration:.4})}
 let closeT;
 function closeWin(){clearTimeout(closeT);const v=$('#inner video');if(v)v.pause();
   gsap.to('#frame',{scale:.4,x:'-22%',y:'-14%',opacity:0,duration:.4,ease:'power2.in',onComplete:()=>{$('#win').style.display='none';$('#inner').innerHTML='';gsap.set('#frame',{clearProps:'all'})}})}
-function stopSpot(){const s=$('#spot');s.innerHTML='';s.style.display='none'}
-function spot(m){clearAll();const s=$('#spot');s.innerHTML=`<video src="./media/${encodeURI(m.datei)}" autoplay playsinline></video>`;
-  s.style.display='block';const v=s.firstChild;v.onended=stopSpot;v.play().catch(()=>{v.muted=true;v.play()})}
+function stopSpot(){const s=$('#spot'),v=media('spot','video');v.onended=null;v.pause();s.innerHTML='';s.style.display='none'}
+function spot(m){clearAll();const s=$('#spot'),v=media('spot','video');s.replaceChildren(v);
+  s.style.display='block';v.onended=stopSpot;go(v,'./media/'+encodeURI(m.datei))}
 // Schlag-Grafiken: Spielstand-Tafel (nach jedem Spiel) und Punkte-Kuchen (nur auf Knopfdruck)
 const TEAMFARBE=['#e0101e','#1c63e8'];let games=[];
 const loadGames=async()=>{games=(await (await fetch('api.php?a=config')).json()).games;return games};
@@ -258,7 +258,7 @@ async function kuchen(){
 function showWin(m){if(m.outro!==undefined){clearAll();return outro(+m.outro)}if(m.qr!==undefined)return qr(m.qr);if(m.runde)return runde(m.runde);if(m.vollbild)return spot(m);if(m.kuchen)return kuchen();if(m.tafel)return tafel();
   clearTimeout(closeT);const ct=$('#inner');ct.innerHTML='';$('#cap').textContent=m.untertitel||'';
   const ext=(m.datei||'').split('.').pop().toLowerCase();
-  if(m.datei&&['mp4','webm','mov'].includes(ext)){ct.innerHTML=`<video src="./media/${encodeURI(m.datei)}" autoplay playsinline></video>`;ct.firstChild.onended=closeWin}
+  if(m.datei&&['mp4','webm','mov'].includes(ext)){const v=media('win','video');ct.replaceChildren(v);v.onended=closeWin;go(v,'./media/'+encodeURI(m.datei))}
   else if(m.datei&&m.vorhanden!==false){ct.innerHTML=`<img src="./media/${encodeURI(m.datei)}">`;closeT=setTimeout(closeWin,m.dauer||7000)}
   else{ct.innerHTML=`<div class="txt" style="--c:${m.farbe||'#ff8a00'}">${m.text||m.label||''}</div>`;closeT=setTimeout(closeWin,m.dauer||3800)}
   $('#win').style.display='block';play('fenster');
@@ -293,7 +293,7 @@ function intro(m={}){clearAll();const i=$('#intro');i.style.display='block';i.st
   $('#introimg').src=z?'./img/spiel_pill.png':'./img/schlag_cut.png';
   const L='#intrologo';gsap.killTweensOf(L);$('#zaehler').style.display='none';
   if(!z){$('#introtxt').innerHTML='';
-    introAudio=new Audio('./sounds/intro.mp3');introAudio.play().catch(()=>{});
+    introAudio=media('intro');go(introAudio,'./sounds/intro.mp3');
     gsap.set(L,{xPercent:-50,yPercent:-50,scale:.18,rotationY:180,opacity:0});
     introTl=gsap.timeline()
       .to(L,{opacity:1,duration:.3},0)
@@ -302,7 +302,7 @@ function intro(m={}){clearAll();const i=$('#intro');i.style.display='block';i.st
       .to(i,{opacity:0,duration:1.2,onComplete:stopIntro},23.4);
     return}
   // Spiel-Intro wie im Original (~4,5 s): "SPIEL N" fliegt rein, Pille dreht sich, Spielname, dann Zähler
-  introAudio=new Audio('./sounds/spiel.mp3');introAudio.play().catch(()=>{});
+  introAudio=media('intro');go(introAudio,'./sounds/spiel.mp3');
   if(m.nr)pillText(['Spiel',String(m.nr)],[.5,1]);else pillText(z);
   gsap.set(L,{xPercent:-50,yPercent:-50,scale:.3,rotationY:0,rotationZ:-14,opacity:0});
   introTl=gsap.timeline()
@@ -399,7 +399,7 @@ function gsShow(nr,a,b){GS=nr;const g=$('#gs');
   if(g.style.display!=='flex'){g.style.display='flex';gsap.fromTo(g,{yPercent:160},{yPercent:0,duration:.6,delay:.3,ease:'back.out(1.4)'})}}
 function gsHide(){GS=null;$('#gs').style.display='none'}
 // Pixel und Panik: Foto wird in 20 s entpixelt, Auflösen = 3-fach, Metal läuft nur während des Entpixelns
-const PX_DAUER=20000,pxMusik=new Audio('./sounds/metal.mp3');pxMusik.loop=true;pxMusik.preload='auto';
+const PX_DAUER=20000,pxMusik=media('px');pxMusik.loop=true;pxMusik.src='./sounds/metal.mp3';
 let PX=null;
 function stopPixel(){if(!PX)return;cancelAnimationFrame(PX.raf);pxMusik.pause();$('#px').style.display='none';PX=null}
 function pxDraw(){const p=PX,img=p.img,cv=p.cv,c=p.c,W=cv.width,H=cv.height,iw=img.naturalWidth,ih=img.naturalHeight;
@@ -429,7 +429,7 @@ async function pixel(m){const el=$('#px');
     fz(el,()=>{aufgehen(cv,'50% 44%');gsap.fromTo(nrp,{scale:.4,opacity:0},{scale:1,opacity:1,duration:.55,ease:'back.out(2)'})});
     PX.raf=requestAnimationFrame(pxLoop);return}
   if(!PX||PX.t>=1)return;
-  if(m.cmd==='play'){PX.run=true;pxMusik.play().catch(()=>{})}
+  if(m.cmd==='play'){PX.run=true;go(pxMusik)}
   else if(m.cmd==='pause'){PX.run=false;pxMusik.pause()}
   else if(m.cmd==='reveal'){PX.speed=3;PX.run=true;pxMusik.pause()}
 }

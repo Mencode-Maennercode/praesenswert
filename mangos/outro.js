@@ -18,6 +18,7 @@ const FARBE = ['#e0101e', '#1c63e8'], TEAMNAME = ['TEAM ROT', 'TEAM BLAU'];
 
 let root = null, tl = null, audio = null, pend = [], sync = null;
 // Timeline läuft an der Musik entlang, damit Bild und Ton nie auseinanderlaufen
+import { media, go } from './sounds.js';
 const el = (tag, css, html = '') => { const e = document.createElement(tag); if (css) e.style.cssText = css; e.innerHTML = html; return e; };
 
 export function outroStop() {
@@ -83,9 +84,9 @@ export async function outro(team = 0) {
   s3.appendChild(el('div', 'color:#ffe14a;font-size:8vh;text-shadow:0 .6vh 0 #a35d00', 'FROHE WEIHNACHTEN, MANGOS! 🥭'));
   root.appendChild(s3);
 
-  audio = new Audio('./sounds/outro.mp3');
+  audio = media('outro'); audio.volume = 1;
   tl = gsap.timeline();
-  audio.play().then(() => {
+  go(audio, './sounds/outro.mp3').then(() => {
     if (!tl) return;
     tl.pause(); const a = audio;
     sync = () => { if (a.paused || a.ended) { gsap.ticker.remove(sync); sync = null; tl && tl.play(); return; } tl.time(a.currentTime); };
@@ -131,8 +132,10 @@ function zeige(buehne, p, dur, i) {
   if (p.v) {
     const box = el('div', 'position:absolute;inset:0');
     const bg = el('video', 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(30px) brightness(.5)');
-    const fg = el('video', 'position:absolute;left:50%;top:50%;height:88vh;transform:translate(-50%,-50%);border:1.2vh solid #fff;box-shadow:0 2vh 5vh #000c');
-    [bg, fg].forEach(x => { x.src = p.v; x.muted = !(x === fg && p.ton); x.playsInline = true; x.autoplay = true; x.play().catch(() => {}); });
+    const fg = p.ton ? media('ofg', 'video') : el('video');
+    fg.style.cssText = 'position:absolute;left:50%;top:50%;height:88vh;transform:translate(-50%,-50%);border:1.2vh solid #fff;box-shadow:0 2vh 5vh #000c';
+    bg.src = p.v; bg.muted = true; bg.playsInline = true; bg.play().catch(() => {});
+    if (p.ton) go(fg, p.v); else { fg.src = p.v; fg.muted = true; fg.playsInline = true; fg.play().catch(() => {}); }
     box.append(bg, fg); buehne.appendChild(box);
     if (p.ton && audio) { gsap.to(audio, { volume: .22, duration: .4 }); gsap.to(audio, { volume: 1, duration: .6, delay: dur - .3 }); }
     gsap.fromTo(box, { opacity: 0 }, { opacity: 1, duration: .3 });
