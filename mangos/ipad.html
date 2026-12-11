@@ -100,6 +100,7 @@ section{display:none}section.on{display:block}
       <button class="big" id="spots">📺 Werbespot</button>
       <button class="big" id="tafel">📋 Spielstand</button>
       <button class="big" id="kuchen">🥧 Punkte-Kuchen</button>
+      <button class="big" id="outro">🏆 Outro</button>
       <button id="clear">⏹ Hintergrund</button>
       <button id="admin" class="adm" title="Admin">⚙</button>
     </div>
@@ -111,6 +112,8 @@ section{display:none}section.on{display:block}
 <div class="pop" id="pSpot"><div class="bx"><h2>📺 Werbespot</h2><div class="g2">
 <button data-spot="bauchburger.mp4">Bauchburger</button><button data-spot="morenutrion.mp4">More Nutrion</button>
 <button data-spot="schwaebeschall.mp4">Schwäbeschall</button><button data-spot="sklasse.mp4">S-Klasse</button></div><button class="zu">Schließen</button></div></div>
+<div class="pop" id="pOut"><div class="bx"><h2>🏆 Outro – wer hat gewonnen?</h2><div class="g2">
+<button data-outro="0" style="background:#e0101e;color:#fff">Team Rot</button><button data-outro="1" style="background:#1c63e8;color:#fff">Team Blau</button></div><button class="zu">Schließen</button></div></div>
 <div class="pop" id="pAdm"><div class="bx"><h2>⚙ Admin</h2><div class="g1">
 <button id="radreset">↺ Rad neu</button><button id="reset">Spielstand zurücksetzen</button><button id="qr">QR-Code aus</button></div><button class="zu">Schließen</button></div></div>
 <div id="wc"><div class="bx"><h2 id="wct"></h2><p id="wcp"></p><div class="bt"><button id="wno">Abbrechen</button><button id="wok">✔ Bestätigen</button></div></div></div>
@@ -182,7 +185,7 @@ let RK=+(localStorage.rk||0);const radLbl=()=>{const n=cfg&&cfg.rad?cfg.rad.abla
 $('#radauf').onclick=()=>{tx({t:'rad',cmd:'open',k:RK});pop('#pRad')};$('#raddreh').onclick=()=>tx({t:'rad',cmd:'spin',k:RK});
 $('#radreset').onclick=()=>{if(confirm('Team-Rad wieder auf Anfang?')){RK=0;localStorage.rk=0;radLbl();tx({t:'rad',cmd:'open',k:0})}};const pop=(id,on=true)=>$(id).classList.toggle('on',on);document.querySelectorAll('.pop').forEach(p=>{p.onclick=e=>{if(e.target===p||e.target.classList.contains('zu'))pop('#'+p.id,false)}});
 document.querySelectorAll('[data-spot]').forEach(b=>b.onclick=()=>{tx({t:'show',vollbild:true,datei:b.dataset.spot});pop('#pSpot',false)});
-$('#spots').onclick=()=>pop('#pSpot');$('#admin').onclick=()=>pop('#pAdm');let qrAn=true;$('#qr').onclick=()=>{qrAn=!qrAn;tx({t:'show',qr:qrAn});$('#qr').textContent=qrAn?'QR-Code aus':'QR-Code an'};
+$('#spots').onclick=()=>pop('#pSpot');$('#outro').onclick=()=>pop('#pOut');document.querySelectorAll('[data-outro]').forEach(b=>b.onclick=()=>{tx({t:'show',outro:+b.dataset.outro});pop('#pOut',false)});$('#admin').onclick=()=>pop('#pAdm');let qrAn=true;$('#qr').onclick=()=>{qrAn=!qrAn;tx({t:'show',qr:qrAn});$('#qr').textContent=qrAn?'QR-Code aus':'QR-Code an'};
 $('#tafel').onclick=()=>tx({t:'show',tafel:true});$('#kuchen').onclick=()=>tx({t:'show',kuchen:true});$('#clear').onclick=()=>{cur=null;tx({t:'clear'});renderGames()};
 $('#reset').onclick=()=>{if(confirm('Spielstand wirklich auf 0?')){tx({t:'reset'});RZ={};localStorage.rz='{}';QS={i:-1,b:-1};localStorage.qs=JSON.stringify(QS);PS={i:-1,run:false,fertig:false,used:[]};savePS();renderGames()}};
 fetch('api.php?a=config').then(r=>r.json()).then(c=>{cfg=c;stand=c.stand;renderButtons();renderScore();radLbl()});

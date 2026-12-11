@@ -167,6 +167,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000;cursor:none;col
 <script type="module">
 import {play,unlock} from './sounds.js';
 import {rad,radStop} from './rad.js';
+import {outro,outroStop} from './outro.js';
 const $=s=>document.querySelector(s);
 // Studio lebt: sehr langsamer Kamera-Zoom, Trophäe im TV
 gsap.to('#studio',{scale:1.03,x:'-0.6%',duration:18,yoyo:true,repeat:-1,ease:'sine.inOut'});
@@ -254,7 +255,7 @@ async function kuchen(){
   gsap.fromTo(svg,{rotation:-90,scale:.7},{rotation:0,scale:1,duration:.9,ease:'power3.out',delay:.2,transformOrigin:'50% 50%'});
   gsap.fromTo('#kuchen .tab',{x:'-8vh',opacity:0},{x:0,opacity:1,stagger:.15,delay:.7,duration:.5,ease:'power3.out'});
 }
-function showWin(m){if(m.qr!==undefined)return qr(m.qr);if(m.runde)return runde(m.runde);if(m.vollbild)return spot(m);if(m.kuchen)return kuchen();if(m.tafel)return tafel();
+function showWin(m){if(m.outro!==undefined){clearAll();return outro(+m.outro)}if(m.qr!==undefined)return qr(m.qr);if(m.runde)return runde(m.runde);if(m.vollbild)return spot(m);if(m.kuchen)return kuchen();if(m.tafel)return tafel();
   clearTimeout(closeT);const ct=$('#inner');ct.innerHTML='';$('#cap').textContent=m.untertitel||'';
   const ext=(m.datei||'').split('.').pop().toLowerCase();
   if(m.datei&&['mp4','webm','mov'].includes(ext)){ct.innerHTML=`<video src="./media/${encodeURI(m.datei)}" autoplay playsinline></video>`;ct.firstChild.onended=closeWin}
@@ -388,7 +389,7 @@ function announce(g){
   a.querySelector('.pt').textContent=g.nr+(g.nr===1?' Punkt':' Punkte');a.querySelector('.rg').textContent=g.regel||'';
   gsap.fromTo('#ann .box',{scale:.6,opacity:0,rotationX:-40},{scale:1,opacity:1,rotationX:0,duration:.8,ease:'back.out(1.5)'});
 }
-function clearAll(){clearTimeout(closeT);radStop();fzStop();stopPixel();gsHide();if(typeof stopQuiz==='function'&&QZ)stopQuiz();stopSpot();stopKuchen();stopIntro();annFx.stop();['#win','#ann'].forEach(s=>$(s).style.display='none');$('#inner').innerHTML=''}
+function clearAll(){clearTimeout(closeT);outroStop();radStop();fzStop();stopPixel();gsHide();if(typeof stopQuiz==='function'&&QZ)stopQuiz();stopSpot();stopKuchen();stopIntro();annFx.stop();['#win','#ann'].forEach(s=>$(s).style.display='none');$('#inner').innerHTML=''}
 function win(m){tafel(m)}
 // Punkte des laufenden Spiels (Quiz/Pixel) unten
 let GS=null;
@@ -451,6 +452,6 @@ function connect(){
 connect();
 $('#sound').onclick=()=>{unlock();$('#sound').remove()};
 if(new URLSearchParams(location.search).has('nosound'))$('#sound').remove();
-window.__t={rad,pixel,quiz,intro,announce,showWin,kuchen,tafel,setStand};
+window.__t={outro,rad,pixel,quiz,intro,announce,showWin,kuchen,tafel,setStand};
 </script><script>addEventListener('pointerdown',()=>{const d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen().catch(()=>{})},{once:true})</script>
 </body></html>
