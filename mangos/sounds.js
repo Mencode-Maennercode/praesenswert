@@ -8,7 +8,7 @@ let ctx; const buf = {};
 try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
 
 const players = {};
-const KEYS = [['intro', 'audio'], ['px', 'audio'], ['outro', 'audio'], ['spot', 'video'], ['win', 'video'], ['ofg', 'video']];
+const KEYS = [['intro', 'audio'], ['px', 'audio'], ['spot', 'video'], ['win', 'video']]; // 'intro' spielt auch die Outro-Spur
 export function media(key, tag = 'audio') {
   if (players[key]) return players[key];
   const e = document.createElement(tag);
@@ -91,24 +91,3 @@ export async function play(name) {
   else (synth[name] || synth.button)();
 }
 
-// Musik über WebAudio (Outro): läuft unabhängig von Video-Playern – Safari/iOS pausiert sonst die Musik,
-// sobald ein Clip mit Ton startet. Lautstärke über GainNode, geht auch auf dem iPad.
-export async function loadBuf(url) {
-  wake();
-  const r = await fetch(url);
-  return ctx.decodeAudioData(await r.arrayBuffer());
-}
-export function track(b) {
-  wake();
-  const g = ctx.createGain(), s = ctx.createBufferSource();
-  s.buffer = b; s.connect(g).connect(ctx.destination);
-  const t0 = ctx.currentTime; let done = false;
-  s.onended = () => { done = true; };
-  s.start();
-  return {
-    get time() { return ctx.currentTime - t0; },
-    get ok() { return !done && ctx.state === 'running'; },
-    vol(v, d = .4) { const n = ctx.currentTime; g.gain.cancelScheduledValues(n); g.gain.setValueAtTime(g.gain.value, n); g.gain.linearRampToValueAtTime(v, n + d); },
-    stop() { if (done) return; done = true; try { s.stop(); } catch {} g.disconnect(); },
-  };
-}

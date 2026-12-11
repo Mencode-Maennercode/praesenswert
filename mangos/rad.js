@@ -1,7 +1,7 @@
 // Team-Rad: sieht zufällig aus, folgt aber dem geheimen Drehbuch aus rad.json.
 // Winkel: Feld i liegt bei i*seg im Uhrzeigersinn ab oben. Rad dreht im Uhrzeigersinn (R steigt),
 // unter dem Zeiger steht Feld round(-R/seg) – die Felder ziehen also absteigend vorbei.
-import { play } from './sounds.js?v=mxj5rylq';
+import { play } from './sounds.js?v=mxj87h82';
 const gsap = window.gsap;
 const IMG = './media/rad/';
 const TEAMS = [{ n: 'TEAM ROT', c: '#e0101e' }, { n: 'TEAM BLAU', c: '#1c63e8' }];
