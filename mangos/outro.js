@@ -18,20 +18,24 @@ const FARBE = ['#e0101e', '#1c63e8'], TEAMNAME = ['TEAM ROT', 'TEAM BLAU'];
 
 let root = null, tl = null, audio = null, pend = [], sync = null;
 // Timeline läuft an der Musik entlang, damit Bild und Ton nie auseinanderlaufen
-import { media, go } from './sounds.js?v=mxj5kymf';
+import { media, go, loadBuf, track } from './sounds.js?v=mxj5rylq';
+let musikP = null; // dekodierte Outro-Musik, einmal geladen
+const musik = () => (musikP = musikP || loadBuf('./sounds/outro.mp3').catch(() => { musikP = null; return null; }));
+setTimeout(musik, 4000); // vorladen, damit das Outro ohne Verzögerung startet
 const el = (tag, css, html = '') => { const e = document.createElement(tag); if (css) e.style.cssText = css; e.innerHTML = html; return e; };
 
 export function outroStop() {
   if (sync) { gsap.ticker.remove(sync); sync = null; }
   if (tl) { tl.kill(); tl = null; }
   pend.forEach(clearTimeout); pend = [];
-  if (audio) { gsap.killTweensOf(audio); audio.pause(); audio = null; }
+  if (audio) { audio.stop(); audio = null; }
   if (root) { gsap.killTweensOf(root.querySelectorAll('*')); root.remove(); root = null; }
 }
 
 export async function outro(team = 0) {
   outroStop();
-  const rad = (await (await fetch('api.php?a=config')).json()).rad;
+  const [cfg, buf] = await Promise.all([fetch('api.php?a=config').then(r => r.json()), musik()]);
+  const rad = cfg.rad;
   const namen = rad.ablauf.filter(a => a.team === team).map(a => a.name);
   const koepfe = namen.map(n => './media/rad/' + rad.personen[n]);
 
@@ -84,14 +88,13 @@ export async function outro(team = 0) {
   s3.appendChild(el('div', 'color:#ffe14a;font-size:8vh;text-shadow:0 .6vh 0 #a35d00', 'FROHE WEIHNACHTEN, MANGOS! 🥭'));
   root.appendChild(s3);
 
-  audio = media('outro'); gsap.killTweensOf(audio); audio.volume = 1; // Player wird wiederverwendet: alte Fades killen
   tl = gsap.timeline();
-  go(audio, './sounds/outro.mp3').then(() => {
-    if (!tl) return;
-    tl.pause(); const a = audio;
-    sync = () => { if (a.paused || a.ended) { gsap.ticker.remove(sync); sync = null; tl && tl.play(); return; } tl.time(a.currentTime); };
+  if (buf) {
+    const a = audio = track(buf);
+    tl.pause();
+    sync = () => { if (!a.ok) { gsap.ticker.remove(sync); sync = null; tl && tl.play(); return; } tl.time(a.time); };
     gsap.ticker.add(sync);
-  }).catch(() => {});
+  }
   // Szene 1 (0–12 s)
   tl.fromTo(bild, { scale: 1.15, opacity: 0 }, { scale: 1, opacity: 1, duration: 1.2, ease: 'power2.out' }, 0);
   kopfEls.forEach((k, i) => tl.to(k, { scale: 1, duration: .35, ease: 'back.out(3)' }, 1.3 + i * .35));
@@ -122,7 +125,7 @@ export async function outro(team = 0) {
   tl.to(s2, { opacity: 0, duration: .5 }, 66.2);
   tl.fromTo(s3, { opacity: 0, scale: 1.2 }, { opacity: 1, scale: 1, duration: .8, ease: 'power2.out' }, 66.4);
   // bleibt auf „Frohe Weihnachten“ stehen, nur die Musik blendet aus
-  tl.call(() => audio && gsap.to(audio, { volume: 0, duration: 6 }), null, 70);
+  tl.call(() => audio && audio.vol(0, 6), null, 70);
 }
 
 function zeige(buehne, p, dur, i) {
@@ -137,7 +140,7 @@ function zeige(buehne, p, dur, i) {
     bg.src = p.v; bg.muted = true; bg.playsInline = true; bg.play().catch(() => {});
     if (p.ton) go(fg, p.v); else { fg.src = p.v; fg.muted = true; fg.playsInline = true; fg.play().catch(() => {}); }
     box.append(bg, fg); buehne.appendChild(box);
-    if (p.ton && audio) { gsap.to(audio, { volume: .22, duration: .4 }); gsap.to(audio, { volume: 1, duration: .6, delay: dur - .3 }); }
+    if (p.ton && audio) { const a = audio; a.vol(.22, .4); pend.push(setTimeout(() => a.vol(1, .6), (dur - .3) * 1000)); }
     gsap.fromTo(box, { opacity: 0 }, { opacity: 1, duration: .3 });
     // Zentrieren über xPercent (CSS-translate + GSAP rechnet in Safari mit Videobreite 0 = schief)
     gsap.killTweensOf(fg);
