@@ -12,13 +12,16 @@ const SLOTS = [
 ];
 const CASE = { x: 445, y: 245 };       // Kofferzentrum für den Zoom
 const FOTOS = Array.from({ length: 23 }, (_, i) => `./media/outro/o${String(i + 1).padStart(2, '0')}.jpg`);
-const VIDS = [1, 2, 3, 4].map(i => `./media/outro/v${i}.mp4`);
+// ton: Originalton abspielen, Musik wird dafür leiser
+const VIDS = [{ n: 1, ton: true }, { n: 2 }, { n: 3 }, { n: 4, ton: true }].map(v => ({ src: `./media/outro/v${v.n}.mp4`, ton: !!v.ton }));
 const FARBE = ['#e0101e', '#1c63e8'], TEAMNAME = ['TEAM ROT', 'TEAM BLAU'];
 
-let root = null, tl = null, audio = null, pend = [];
+let root = null, tl = null, audio = null, pend = [], sync = null;
+// Timeline läuft an der Musik entlang, damit Bild und Ton nie auseinanderlaufen
 const el = (tag, css, html = '') => { const e = document.createElement(tag); if (css) e.style.cssText = css; e.innerHTML = html; return e; };
 
 export function outroStop() {
+  if (sync) { gsap.ticker.remove(sync); sync = null; }
   if (tl) { tl.kill(); tl = null; }
   pend.forEach(clearTimeout); pend = [];
   if (audio) { audio.pause(); audio = null; }
@@ -80,9 +83,14 @@ export async function outro(team = 0) {
   s3.appendChild(el('div', 'color:#ffe14a;font-size:8vh;text-shadow:0 .6vh 0 #a35d00', 'FROHE WEIHNACHTEN, MANGOS! 🥭'));
   root.appendChild(s3);
 
-  audio = new Audio('./sounds/outro.mp3'); audio.play().catch(() => {});
-
+  audio = new Audio('./sounds/outro.mp3');
   tl = gsap.timeline();
+  audio.play().then(() => {
+    if (!tl) return;
+    tl.pause(); const a = audio;
+    sync = () => { if (a.paused || a.ended) { gsap.ticker.remove(sync); sync = null; tl && tl.play(); return; } tl.time(a.currentTime); };
+    gsap.ticker.add(sync);
+  }).catch(() => {});
   // Szene 1 (0–12 s)
   tl.fromTo(bild, { scale: 1.15, opacity: 0 }, { scale: 1, opacity: 1, duration: 1.2, ease: 'power2.out' }, 0);
   kopfEls.forEach((k, i) => tl.to(k, { scale: 1, duration: .35, ease: 'back.out(3)' }, 1.3 + i * .35));
@@ -102,7 +110,7 @@ export async function outro(team = 0) {
 
   // Montage-Plan: 23 Fotos, Videos nach Foto 4/10/16/22
   const plan = []; let v = 0;
-  FOTOS.forEach((f, i) => { plan.push({ f }); if ([3, 9, 15, 21].includes(i) && v < VIDS.length) plan.push({ v: VIDS[v++] }); });
+  FOTOS.forEach((f, i) => { plan.push({ f }); if ([3, 9, 15, 21].includes(i) && v < VIDS.length) plan.push({ v: VIDS[v].src, ton: VIDS[v++].ton }); });
   let t = 14;
   plan.forEach((p, i) => {
     const dur = p.v ? 5.2 : 1.42;
@@ -112,8 +120,8 @@ export async function outro(team = 0) {
   // Ende (≈66 s)
   tl.to(s2, { opacity: 0, duration: .5 }, 66.2);
   tl.fromTo(s3, { opacity: 0, scale: 1.2 }, { opacity: 1, scale: 1, duration: .8, ease: 'power2.out' }, 66.4);
-  tl.to(root, { opacity: 0, duration: 1 }, 69.4);
-  tl.call(outroStop, null, 70.5);
+  // bleibt auf „Frohe Weihnachten“ stehen, nur die Musik blendet aus
+  tl.call(() => audio && gsap.to(audio, { volume: 0, duration: 6 }), null, 70);
 }
 
 function zeige(buehne, p, dur, i) {
@@ -124,8 +132,9 @@ function zeige(buehne, p, dur, i) {
     const box = el('div', 'position:absolute;inset:0');
     const bg = el('video', 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(30px) brightness(.5)');
     const fg = el('video', 'position:absolute;left:50%;top:50%;height:88vh;transform:translate(-50%,-50%);border:1.2vh solid #fff;box-shadow:0 2vh 5vh #000c');
-    [bg, fg].forEach(x => { x.src = p.v; x.muted = true; x.playsInline = true; x.autoplay = true; x.play().catch(() => {}); });
+    [bg, fg].forEach(x => { x.src = p.v; x.muted = !(x === fg && p.ton); x.playsInline = true; x.autoplay = true; x.play().catch(() => {}); });
     box.append(bg, fg); buehne.appendChild(box);
+    if (p.ton && audio) { gsap.to(audio, { volume: .22, duration: .4 }); gsap.to(audio, { volume: 1, duration: .6, delay: dur - .3 }); }
     gsap.fromTo(box, { opacity: 0 }, { opacity: 1, duration: .3 });
     gsap.fromTo(fg, { scale: .7, rotation: rot * 2 }, { scale: 1, rotation: rot / 2, duration: .5, ease: 'back.out(1.6)' });
     return;
