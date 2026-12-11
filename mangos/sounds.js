@@ -3,7 +3,7 @@
 // kurze Effekte über WebAudio (einmal entsperrt = dauerhaft). Wird trotzdem geblockt: Bild läuft stumm weiter
 // + Hinweis "Ton blockiert – tippen", ein Tipp holt den Ton zurück.
 const AC = window.AudioContext || window.webkitAudioContext;
-const SILENT = 'data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
+const SILENT = './sounds/stille.wav'; // echte Datei: CSP der Website verbietet data:-Medien
 let ctx; const buf = {};
 try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {}
 
@@ -19,9 +19,9 @@ export function media(key, tag = 'audio') {
 function bless(e) {
   if (e._ok || !e.paused) return;
   const real = e.getAttribute('src');
-  e.muted = false; e.src = SILENT;
+  e.muted = false; e._b = true; e.src = SILENT;
   const p = e.play();
-  if (p) p.then(() => { if (e.src === SILENT) { e.pause(); e._ok = true; if (real) e.src = real; } }).catch(() => {});
+  if (p) p.then(() => { if (e._b) { e._b = false; e.pause(); e._ok = true; if (real) e.src = real; } }).catch(() => {});
 }
 function wake() {
   try { ctx = ctx || new AC(); if (ctx.state !== 'running') ctx.resume().catch(() => {}); } catch {}
@@ -50,6 +50,7 @@ function blocked(e) {
 }
 // Player starten (src optional, sonst fortsetzen). Geblockt → stumm weiter + Hinweis.
 export function go(e, src) {
+  e._b = false;
   if (src != null) e.src = src;
   e.muted = false;
   return e.play().catch(err => {
