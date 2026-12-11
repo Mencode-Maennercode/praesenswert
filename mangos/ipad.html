@@ -117,9 +117,9 @@ section{display:none}section.on{display:block}
 <div class="pop" id="pAdm"><div class="bx"><h2>⚙ Admin</h2><div class="g1">
 <button id="radreset">↺ Rad neu</button><button id="reset">Spielstand zurücksetzen</button><button id="qr">QR-Code aus</button></div><button class="zu">Schließen</button></div></div>
 <div id="wc"><div class="bx"><h2 id="wct"></h2><p id="wcp"></p><div class="bt"><button id="wno">Abbrechen</button><button id="wok">✔ Bestätigen</button></div></div></div>
-<script src="./net.js?v=mxj5alzm"></script>
+<script src="./net.js?v=mxj5kymf"></script>
 <script type="module">
-import {play,unlock} from './sounds.js?v=mxj5alzm';
+import {play,unlock} from './sounds.js?v=mxj5kymf';
 const $=s=>document.querySelector(s);let ws,cfg,stand,cur=null;
 document.body.addEventListener('pointerdown',unlock,{once:true});
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab,section').forEach(e=>e.classList.remove('on'));b.classList.add('on');$('#'+b.dataset.t).classList.add('on')});
