@@ -1,0 +1,1 @@
+import"./preload-helper-CBAPHSE0.js";import{c as e,en as t,t as n}from"./mount-BO_HzGlt.js";import{t as r}from"./QrCode.es-ssyNMKMU.js";var i=t();n((0,i.jsx)(e,{icon:(0,i.jsx)(r,{size:44}),title:`Bestellsystem`,children:`Bitte den QR-Code an deinem Tisch scannen. Personal öffnet den Link vom Veranstalter.`}));
