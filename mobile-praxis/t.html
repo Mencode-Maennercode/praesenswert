@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<!-- Nur das eigene Skript, keine Verbindung nach aussen: Die Termine bleiben auf dem Handy. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Ihre Termine</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fbf9f4; color: #1f2a2a; font: 17px/1.5 system-ui, sans-serif; }
+  main { max-width: 30rem; margin: 0 auto; padding: 2rem 1.25rem 3rem; }
+  h1 { margin: 0; font-size: 1.6rem; line-height: 1.25; color: #315b5b; overflow-wrap: anywhere; }
+  p { margin: .5rem 0 0; }
+  .leise { color: #60706e; font-size: .94rem; }
+  .knopf { display: block; margin: 1.5rem 0 0; padding: 1.05rem 1rem; border-radius: 12px; background: #315b5b; color: #fff; font-size: 1.12rem; font-weight: 600; text-align: center; text-decoration: none; }
+  .knopf:active { background: #244646; }
+  :focus-visible { outline: 3px solid #4a7878; outline-offset: 3px; }
+  ul { list-style: none; margin: 1.75rem 0 0; padding: 0; border-top: 1px solid #d9d3c7; }
+  li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .7rem 0; border-bottom: 1px solid #d9d3c7; }
+  li span { overflow-wrap: anywhere; }
+  li strong { display: block; }
+  li a { flex: none; display: inline-flex; align-items: center; min-height: 48px; padding: 0 .4rem; color: #315b5b; font-size: .94rem; }
+  footer { margin-top: 2rem; }
+  footer a { color: inherit; }
+  [hidden] { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="praxis">Ihre Termine</h1>
+  <p id="stand" class="leise">Die Termine werden gelesen …</p>
+  <a id="alle" class="knopf" hidden></a>
+  <p id="hilfe" class="leise" hidden></p>
+  <ul id="liste" hidden></ul>
+  <footer class="leise">
+    <p>Ihre Termine stehen nur im QR-Code. Diese Seite speichert und überträgt sie nicht. Wird ein Termin verlegt, ändert er sich im Handy nicht mit.</p>
+    <p><a href="/impressum/">Impressum</a> · <a href="/datenschutz/">Datenschutz</a></p>
+  </footer>
+</main>
+<script src="t.js"></script>
+</body>
+</html>
