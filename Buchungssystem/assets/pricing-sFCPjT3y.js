@@ -1,0 +1,1 @@
+function e(e){return e.map(e=>`${e.qty}× ${e.name}`).join(`, `)}export{e as t};

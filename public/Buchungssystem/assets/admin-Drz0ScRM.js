@@ -1,2 +1,0 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/admin-app-BVoSe2l9.js","assets/react-B6PPDU_E.js","assets/preload-helper-ChoA7OFK.js","assets/preload-helper-V3_tdehE.css","assets/hash-CQQZxXZJ.js","assets/mount-BC1rVOd1.js","assets/Table.es-6gav8woM.js","assets/session-X6X2a7A_.js"])))=>i.map(i=>d[i]);
-import{t as e}from"./preload-helper-ChoA7OFK.js";import{t}from"./boot-JBdNJ4Bz.js";t(()=>void e(()=>import(`./admin-app-BVoSe2l9.js`).then(e=>e.t),__vite__mapDeps([0,1,2,3,4,5,6,7])));
